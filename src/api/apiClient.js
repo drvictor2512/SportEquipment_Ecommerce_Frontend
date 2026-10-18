@@ -1,6 +1,8 @@
 import axios from "axios";
 
-const BASE_URL = "http://localhost:8080";
+// Khi dev: Vite proxy chuyển /api/* → http://localhost:8080/api/*
+// Khi prod: cần đặt VITE_API_BASE_URL trong .env
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
 
 const apiClient = axios.create({
     baseURL: BASE_URL,
@@ -44,6 +46,10 @@ apiClient.interceptors.request.use(
 
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
+        }
+
+        if (config.data instanceof FormData) {
+            delete config.headers["Content-Type"];
         }
 
         return config;
@@ -125,7 +131,7 @@ apiClient.interceptors.response.use(
         try {
 
             const response = await axios.post(
-                `${BASE_URL}/api/auth/refresh`,
+                `/api/auth/refresh`,
                 {
                     refreshToken,
                 },

@@ -1,1 +1,39 @@
 @import "tailwindcss";
+
+.price-scope-range {
+    appearance: none;
+    background: transparent;
+    pointer-events: none;
+}
+
+.price-scope-range::-webkit-slider-runnable-track {
+    height: 6px;
+    background: transparent;
+}
+
+.price-scope-range::-moz-range-track {
+    height: 6px;
+    background: transparent;
+}
+
+.price-scope-range::-webkit-slider-thumb {
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -3px;
+    border: 3px solid #2563eb;
+    border-radius: 9999px;
+    background: white;
+    pointer-events: auto;
+    cursor: grab;
+}
+
+.price-scope-range::-moz-range-thumb {
+    width: 8px;
+    height: 8px;
+    border: 3px solid #2563eb;
+    border-radius: 9999px;
+    background: white;
+    pointer-events: auto;
+    cursor: grab;
+}

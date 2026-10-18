@@ -1,60 +1,39 @@
-import React, { useState, useEffect } from 'react';
-import { BrowserRouter } from 'react-router-dom';
-import AdminDashboardPage from './components/pages/AdminDashboardPage/AdminDashboardPage';
-import AdminProductManagementPage from './components/pages/AdminProductManagementPage/AdminProductManagementPage';
-import AdminCategoryManagementPage from './components/pages/AdminCategoryManagementPage/AdminCategoryManagementPage';
-import { login, logout } from './api/authApi';
-import { getAccessToken } from './api/apiClient';
+import React from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import ProductDetailPage from "./pages/ProductDetailPage/ProductDetailPage";
+import ProductCatalogPage from "./pages/ProductCatalogPage/ProductCatalogPage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import VerifyOtpPage from "./pages/VerifyOtp";
+import HomePage from "./pages/HomePage";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import { Route, Routes } from "react-router-dom";
+import { Home } from "lucide-react";
 
-function AppContent() {
-  const [currentPage, setCurrentPage] = useState('dashboard');
-  const [isAuthenticated, setIsAuthenticated] = useState(!!getAccessToken());
-  const [authLoading, setAuthLoading] = useState(false);
-  const [loginMessage, setLoginMessage] = useState('');
-
-  useEffect(() => {
-    setIsAuthenticated(!!getAccessToken());
-  }, []);
-
-  const handleQuickLogin = async () => {
-    try {
-      setAuthLoading(true);
-      setLoginMessage('Đang đăng nhập...');
-      await login({
-        email: 'admin@apexsport.com',
-        password: 'admin123'
-      });
-      setIsAuthenticated(true);
-      setLoginMessage('Đăng nhập Quản trị viên thành công!');
-      setTimeout(() => setLoginMessage(''), 4000);
-    } catch (err) {
-      console.error('Lỗi đăng nhập admin:', err);
-      setLoginMessage('Đăng nhập thất bại. Kiểm tra máy chủ backend cổng 8080.');
-      setTimeout(() => setLoginMessage(''), 5000);
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  const handleLogout = async () => {
-    try {
-      await logout();
-    } catch (err) {
-      console.warn('Lỗi đăng xuất:', err);
-    } finally {
-      setIsAuthenticated(false);
-      setLoginMessage('Đã đăng xuất.');
-      setTimeout(() => setLoginMessage(''), 3000);
-    }
-  };
-
-  const handleNavigate = (menuId) => {
-    if (['dashboard', 'products', 'categories'].includes(menuId)) {
-      setCurrentPage(menuId);
-    }
-  };
-
+function App() {
   return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/catalog" replace />} />
+        <Route path="/catalog" element={<ProductCatalogPage />} />
+        <Route path="/products" element={<ProductCatalogPage />} />
+        <Route path="/product/:id" element={<ProductDetailPage />} />
+        <Route path="*" element={<Navigate to="/catalog" replace />} />
+      </Routes>
+      <Header />
+
+      <main>
+        <Routes>
+          <Route path="/" element={<HomePage />}></Route>
+          <Route path="/login" element={<LoginPage />}></Route>
+          <Route path="/register" element={<RegisterPage />}></Route>
+          <Route path="/register/verify" element={<VerifyOtpPage />}></Route>
+        </Routes>
+      </main>
+
+      <Footer />
+    </BrowserRouter>
     <div className="min-h-screen bg-[#f8fafc]">
       {/* Thanh chọn nhanh 3 màn hình Quản Trị Admin */}
       <div className="bg-slate-900 border-b border-slate-800 text-white px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sticky top-0 z-50">
