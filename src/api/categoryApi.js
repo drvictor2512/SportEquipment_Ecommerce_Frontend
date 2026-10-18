@@ -5,7 +5,7 @@ import apiClient from "./apiClient";
  * GET /api/categories
  */
 export const getCategories = async () => {
-    return apiClient.get("/api/categories");
+  return apiClient.get("/api/categories");
 };
 
 /**
@@ -13,7 +13,7 @@ export const getCategories = async () => {
  * GET /api/categories/{id}
  */
 export const getCategoryById = async (id) => {
-    return apiClient.get(`/api/categories/${id}`);
+  return apiClient.get(`/api/categories/${id}`);
 };
 
 /**
@@ -21,7 +21,7 @@ export const getCategoryById = async (id) => {
  * POST /api/categories
  */
 export const createCategory = async (data) => {
-    return apiClient.post("/api/categories", data);
+  return apiClient.post("/api/categories", data);
 };
 
 /**
@@ -29,7 +29,7 @@ export const createCategory = async (data) => {
  * PUT /api/categories/{id}
  */
 export const updateCategory = async (id, data) => {
-    return apiClient.put(`/api/categories/${id}`, data);
+  return apiClient.put(`/api/categories/${id}`, data);
 };
 
 /**
@@ -37,7 +37,7 @@ export const updateCategory = async (id, data) => {
  * DELETE /api/categories/{id}
  */
 export const deleteCategory = async (id) => {
-    return apiClient.delete(`/api/categories/${id}`);
+  return apiClient.delete(`/api/categories/${id}`);
 };
 
 /**
@@ -45,7 +45,7 @@ export const deleteCategory = async (id) => {
  * POST /api/categories/{categoryId}/subcategories
  */
 export const createSubCategory = async (categoryId, data) => {
-    return apiClient.post(`/api/categories/${categoryId}/subcategories`, data);
+  return apiClient.post(`/api/categories/${categoryId}/subcategories`, data);
 };
 
 /**
@@ -53,7 +53,7 @@ export const createSubCategory = async (categoryId, data) => {
  * PUT /api/categories/{categoryId}/subcategories/{subCategoryId}
  */
 export const updateSubCategory = async (categoryId, subCategoryId, data) => {
-    return apiClient.put(`/api/categories/${categoryId}/subcategories/${subCategoryId}`, data);
+  return apiClient.put(`/api/categories/${categoryId}/subcategories/${subCategoryId}`, data);
 };
 
 /**
@@ -61,16 +61,16 @@ export const updateSubCategory = async (categoryId, subCategoryId, data) => {
  * DELETE /api/categories/{categoryId}/subcategories/{subCategoryId}
  */
 export const deleteSubCategory = async (categoryId, subCategoryId) => {
-    return apiClient.delete(`/api/categories/${categoryId}/subcategories/${subCategoryId}`);
+  return apiClient.delete(`/api/categories/${categoryId}/subcategories/${subCategoryId}`);
 };
 
 export default {
-    getCategories,
-    getCategoryById,
-    createCategory,
-    updateCategory,
-    deleteCategory,
-    createSubCategory,
-    updateSubCategory,
-    deleteSubCategory,
+  getCategories,
+  getCategoryById,
+  createCategory,
+  updateCategory,
+  deleteCategory,
+  createSubCategory,
+  updateSubCategory,
+  deleteSubCategory,
 };
