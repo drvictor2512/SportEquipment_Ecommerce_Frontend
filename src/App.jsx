@@ -1,128 +1,87 @@
-import React from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import ProductDetailPage from "./pages/ProductDetailPage/ProductDetailPage";
-import ProductCatalogPage from "./pages/ProductCatalogPage/ProductCatalogPage";
-import LoginPage from "./pages/LoginPage";
-import RegisterPage from "./pages/RegisterPage";
-import VerifyOtpPage from "./pages/VerifyOtp";
-import HomePage from "./pages/HomePage";
-import Header from "./components/Header";
-import Footer from "./components/Footer";
-import { Route, Routes } from "react-router-dom";
-import { Home } from "lucide-react";
+﻿import { useState } from 'react';
+import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from './auth/useAuth';
+import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import VerifyOtpPage from './pages/VerifyOtp';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ProductCatalogPage from './pages/ProductCatalogPage/ProductCatalogPage';
+import ProductDetailPage from './pages/ProductDetailPage/ProductDetailPage';
+import AdminDashboardPage from './components/pages/AdminDashboardPage/AdminDashboardPage';
+import AdminProductManagementPage from './components/pages/AdminProductManagementPage/AdminProductManagementPage';
+import AdminCategoryManagementPage from './components/pages/AdminCategoryManagementPage/AdminCategoryManagementPage';
+import Header from './components/Header';
+import Footer from './components/Footer';
 
-function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Navigate to="/catalog" replace />} />
-        <Route path="/catalog" element={<ProductCatalogPage />} />
-        <Route path="/products" element={<ProductCatalogPage />} />
-        <Route path="/product/:id" element={<ProductDetailPage />} />
-        <Route path="*" element={<Navigate to="/catalog" replace />} />
-      </Routes>
-      <Header />
+function StoreLayout() {
+  return <><Header /><Outlet /><Footer /></>;
+}
 
-      <main>
-        <Routes>
-          <Route path="/" element={<HomePage />}></Route>
-          <Route path="/login" element={<LoginPage />}></Route>
-          <Route path="/register" element={<RegisterPage />}></Route>
-          <Route path="/register/verify" element={<VerifyOtpPage />}></Route>
-        </Routes>
-      </main>
+function ProtectedRoute({ adminOnly = false }) {
+  const { user, loading, error, reloadSession } = useAuth();
+  const location = useLocation();
+  if (loading) return <p className="p-12 text-center" role="status">Đang kiểm tra phiên đăng nhập...</p>;
+  if (error) return <div className="p-12 text-center" role="alert"><p>{error}</p><button onClick={reloadSession} className="mt-4 text-blue-600">Thử lại</button></div>;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  if (adminOnly && user.role !== 'ADMIN') return <Navigate to="/forbidden" replace />;
+  return <Outlet />;
+}
 
-      <Footer />
-    </BrowserRouter>
-    <div className="min-h-screen bg-[#f8fafc]">
-      {/* Thanh chọn nhanh 3 màn hình Quản Trị Admin */}
-      <div className="bg-slate-900 border-b border-slate-800 text-white px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sticky top-0 z-50">
-        <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span className="font-extrabold uppercase tracking-wider text-slate-300">
-            Hệ Thống Quản Trị ApexSport:
-          </span>
-        </div>
+function GuestRoute() {
+  const { user, loading } = useAuth();
+  if (loading) return <p className="p-12 text-center">Đang kiểm tra phiên đăng nhập...</p>;
+  return user ? <Navigate to={user.role === 'ADMIN' ? '/admin' : '/'} replace /> : <Outlet />;
+}
 
-        {/* 3 Màn hình Admin */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => setCurrentPage('dashboard')}
-            className={`px-3.5 py-1.5 rounded-lg font-bold transition-all ${
-              currentPage === 'dashboard'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'bg-slate-800 text-slate-300 hover:text-white'
-            }`}
-          >
-            1. Bảng Điều Khiển
-          </button>
-          <button
-            onClick={() => setCurrentPage('products')}
-            className={`px-3.5 py-1.5 rounded-lg font-bold transition-all ${
-              currentPage === 'products'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'bg-slate-800 text-slate-300 hover:text-white'
-            }`}
-          >
-            2. Quản Lý Sản Phẩm
-          </button>
-          <button
-            onClick={() => setCurrentPage('categories')}
-            className={`px-3.5 py-1.5 rounded-lg font-bold transition-all ${
-              currentPage === 'categories'
-                ? 'bg-blue-600 text-white shadow-sm'
-                : 'bg-slate-800 text-slate-300 hover:text-white'
-            }`}
-          >
-            3. Quản Lý Danh Mục
-          </button>
-        </div>
+function AdminLayout() {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [error, setError] = useState('');
+  const handleLogout = async () => {
+    try { await signOut(); navigate('/login', { replace: true }); }
+    catch { setError('Đã đăng xuất trên trình duyệt này. Không thể xác nhận thu hồi phiên trên máy chủ.'); }
+  };
+  return <><div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900 px-6 py-3 text-sm text-white">
+    <Link to="/">← Về cửa hàng</Link><span>Quản trị viên: {user.fullName || user.email}</span>
+    <button onClick={handleLogout}>Đăng xuất</button>{error && <p role="alert">{error}</p>}
+  </div><Outlet /></>;
+}
 
-        {/* Trạng thái xác thực Token Admin */}
-        <div className="flex items-center gap-2">
-          {isAuthenticated ? (
-            <div className="flex items-center gap-2 bg-emerald-950/80 border border-emerald-800/80 px-3 py-1 rounded-lg">
-              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <span className="text-emerald-300 font-semibold">Admin: admin@apexsport.com</span>
-              <button
-                onClick={handleLogout}
-                className="ml-2 text-slate-400 hover:text-red-400 font-medium underline text-[11px]"
-              >
-                Đăng xuất
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleQuickLogin}
-                disabled={authLoading}
-                className="px-3 py-1.5 rounded-lg font-bold bg-amber-500 hover:bg-amber-600 text-slate-950 transition-all shadow-sm flex items-center gap-1.5 disabled:opacity-50"
-              >
-                <span className="material-symbols-outlined text-[16px]">lock_open</span>
-                {authLoading ? 'Đang xác thực...' : 'Đăng nhập Quản Trị Viên (1 chạm)'}
-              </button>
-            </div>
-          )}
-        </div>
-      </div>
+function AdminPage({ page: Page }) {
+  const navigate = useNavigate();
+  return <Page onNavigate={(id) => navigate(id === 'dashboard' ? '/admin' : `/admin/${id}`)} />;
+}
 
-      {loginMessage && (
-        <div className="bg-blue-600 text-white px-4 py-2 text-center text-xs font-semibold shadow-md">
-          {loginMessage}
-        </div>
-      )}
-
-      {currentPage === 'dashboard' && <AdminDashboardPage onNavigate={handleNavigate} />}
-      {currentPage === 'products' && <AdminProductManagementPage onNavigate={handleNavigate} />}
-      {currentPage === 'categories' && <AdminCategoryManagementPage onNavigate={handleNavigate} />}
-    </div>
-  );
+function MessagePage({ title, children }) {
+  return <main className="mx-auto max-w-2xl px-6 py-20 text-center"><h1 className="mb-4 text-3xl font-bold">{title}</h1><p>{children}</p><Link className="mt-6 inline-block text-blue-600" to="/">Về trang chủ</Link></main>;
 }
 
 export default function App() {
-  return (
-    <BrowserRouter>
-      <AppContent />
-    </BrowserRouter>
-  );
+  return <Routes>
+    <Route element={<StoreLayout />}>
+      <Route index element={<HomePage />} />
+      <Route element={<GuestRoute />}>
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
+        <Route path="register/verify" element={<VerifyOtpPage />} />
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+      </Route>
+      <Route path="forbidden" element={<MessagePage title="Bạn không có quyền truy cập">Trang này chỉ dành cho quản trị viên.</MessagePage>} />
+      <Route path="*" element={<MessagePage title="Không tìm thấy trang">Đường dẫn không tồn tại.</MessagePage>} />
+    </Route>
+    <Route path="catalog" element={<ProductCatalogPage />} />
+    <Route path="products" element={<ProductCatalogPage />} />
+    <Route path="categories" element={<Navigate to="/catalog#categories" replace />} />
+    <Route path="product/:id" element={<ProductDetailPage />} />
+    <Route path="products/:id" element={<ProductDetailPage />} />
+    <Route element={<ProtectedRoute adminOnly />}>
+      <Route path="admin" element={<AdminLayout />}>
+        <Route index element={<AdminPage page={AdminDashboardPage} />} />
+        <Route path="dashboard" element={<Navigate to="/admin" replace />} />
+        <Route path="products" element={<AdminPage page={AdminProductManagementPage} />} />
+        <Route path="categories" element={<AdminPage page={AdminCategoryManagementPage} />} />
+      </Route>
+    </Route>
+  </Routes>;
 }

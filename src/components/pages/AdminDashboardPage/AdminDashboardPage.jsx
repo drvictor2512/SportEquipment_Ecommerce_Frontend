@@ -72,7 +72,7 @@ export default function AdminDashboardPage({ onNavigate }) {
 
           {/* Menu Điều Hướng */}
           <nav className="space-y-1">
-            {menuItems.map((item) => {
+            {menuItems.filter((item) => ['dashboard', 'products', 'categories'].includes(item.id)).map((item) => {
               const Icon = item.icon;
               const isActive = activeMenu === item.id;
               return (

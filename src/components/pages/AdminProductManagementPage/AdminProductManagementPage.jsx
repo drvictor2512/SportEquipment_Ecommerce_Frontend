@@ -38,13 +38,13 @@ import {
   AlertCircle
 } from 'lucide-react';
 import {
-  getProducts,
+  getAdminProducts,
   createProduct,
   updateProduct,
   deleteProduct,
-  restoreProduct,
-  getCategories
+  restoreProduct
 } from '../../../api/productApi';
+import { getCategories } from '../../../api/categoryApi';
 
 export default function AdminProductManagementPage({ onNavigate }) {
   const [activeMenu, setActiveMenu] = useState('products');
@@ -251,7 +251,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
       }
 
       // 2. Tải sản phẩm
-      const prodRes = await getProducts({ page: 0, size: 100 });
+      const prodRes = await getAdminProducts({ includeDeleted: true });
       const rawData = prodRes.data?.data || prodRes.data;
       const items = Array.isArray(rawData) ? rawData : (rawData?.content || []);
 
@@ -598,7 +598,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
 
           {/* Menu Điều Hướng */}
           <nav className="space-y-1">
-            {menuItems.map((item) => {
+            {menuItems.filter((item) => ['dashboard', 'products', 'categories'].includes(item.id)).map((item) => {
               const Icon = item.icon;
               const isActive = activeMenu === item.id;
               return (

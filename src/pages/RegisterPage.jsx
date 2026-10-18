@@ -1,15 +1,15 @@
-import React, { useState } from 'react';
-import { 
-  User, 
-  Mail, 
-  Phone, 
-  MapPin, 
-  Lock, 
-  Eye, 
-  EyeOff, 
-  ShieldCheck, 
-  Zap, 
-  ArrowRight, 
+import { useState } from 'react';
+import {
+  User,
+  Mail,
+  Phone,
+  MapPin,
+  Lock,
+  Eye,
+  EyeOff,
+  ShieldCheck,
+  Zap,
+  ArrowRight,
   HelpCircle,
   Loader2,
   AlertCircle
@@ -34,7 +34,7 @@ export default function RegisterPage() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  
+
   // State xử lý API & Loading
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
@@ -62,24 +62,22 @@ export default function RegisterPage() {
       // Bổ sung thêm confirmPassword vào payload gửi lên backend
       const payload = {
         fullName: formData.fullName,
-        email: formData.email,
+        email: formData.email.trim(),
         phone: formData.phone,
         address: formData.address,
         password: formData.password,
         confirmPassword: formData.confirmPassword // <-- Thêm dòng này vào
       };
 
-      console.log('Sending register payload:', payload);
 
-      const response = await register(payload);
-      console.log('Register successful:', response.data);
+      await register(payload);
 
-      localStorage.setItem('pendingEmail', formData.email);
+      localStorage.setItem('pendingEmail', formData.email.trim());
       navigate('/register/verify');
 
     } catch (error) {
       console.error('Register error details:', error.response?.data);
-      
+
       const errorData = error?.response?.data;
       let apiErrorMsg = 'Đăng ký không thành công. Vui lòng kiểm tra lại thông tin!';
 
@@ -109,30 +107,30 @@ export default function RegisterPage() {
 
       <main className="flex-1 flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8">
         <div className="w-full max-w-6xl bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-100 p-6 sm:p-10">
-          
+
           {/* Top Bar Header */}
           <div className="flex flex-wrap items-center justify-between pb-6 border-b border-slate-100 mb-8 gap-2">
             <div className="flex items-center space-x-2 text-xs font-mono">
               <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-              <span className="text-blue-600 font-bold uppercase tracking-wider">PORTAL ONBOARDING</span>
+              <span className="text-blue-600 font-bold uppercase tracking-wider">TẠO TÀI KHOẢN</span>
               <span className="text-slate-300">/</span>
-              <span className="text-slate-500 font-medium">Athlete Registration / Step 1</span>
+              <span className="text-slate-500 font-medium">Đăng ký / Bước 1</span>
             </div>
             <div className="text-xs font-mono text-slate-400 tracking-wider">
-              PROTOCOL <span className="text-slate-700 font-semibold">MIL-STD SEC-256</span>
+              THÔNG TIN <span className="text-slate-700 font-semibold">ĐĂNG KÝ</span>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-            
+
             {/* Cột trái: Form Đăng ký */}
             <div className="lg:col-span-7 flex flex-col justify-between">
               <div>
                 <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-                  Create an Athlete Account
+                  Tạo tài khoản ApexSport
                 </h1>
                 <p className="text-sm text-slate-500 mt-1.5 leading-relaxed">
-                  Join ApexSport to access technical footwear, gear telemetry, and streamlined order fulfillment.
+                  Đăng ký ApexSport để khám phá giày, quần áo và dụng cụ thể thao phù hợp với bạn.
                 </p>
 
                 {/* Box Thông Báo Lỗi API */}
@@ -147,12 +145,12 @@ export default function RegisterPage() {
                 )}
 
                 <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-                  {/* Row 1: Full Name & Email */}
+                  {/* Row 1: Họ và tên & Email */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Full Name */}
+                    {/* Họ và tên */}
                     <div>
                       <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Full Name <span className="text-red-500">*</span>
+                        Họ và tên <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -165,7 +163,7 @@ export default function RegisterPage() {
                           disabled={isLoading}
                           value={formData.fullName}
                           onChange={handleChange}
-                          placeholder="e.g. Alex Vance"
+                          placeholder="Ví dụ: Nguyễn Văn An"
                           className="block w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white disabled:opacity-60 transition-all"
                         />
                       </div>
@@ -174,7 +172,7 @@ export default function RegisterPage() {
                     {/* Email */}
                     <div>
                       <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Email Address <span className="text-red-500">*</span>
+                        Địa chỉ email <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -194,10 +192,10 @@ export default function RegisterPage() {
                     </div>
                   </div>
 
-                  {/* Phone Number */}
+                  {/* Số điện thoại */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                      Phone Number <span className="text-red-500">*</span>
+                      Số điện thoại <span className="text-red-500">*</span>
                     </label>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -214,16 +212,16 @@ export default function RegisterPage() {
                         className="block w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white disabled:opacity-60 transition-all"
                       />
                     </div>
-                    <p className="text-[11px] text-slate-400 mt-1">For delivery notices and logistics SMS telemetry updates.</p>
+                    <p className="text-[11px] text-slate-400 mt-1">Dùng để liên hệ khi giao hàng.</p>
                   </div>
 
                   {/* Delivery Address */}
                   <div>
                     <div className="flex justify-between items-center mb-1.5">
                       <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide">
-                        Delivery Address / Default Hub <span className="text-red-500">*</span>
+                        Địa chỉ giao hàng <span className="text-red-500">*</span>
                       </label>
-                      <span className="text-[10px] font-mono text-slate-400">DEFAULT LOGISTICS HUB</span>
+                      <span className="text-[10px] font-mono text-slate-400">ĐỊA CHỈ CỦA BẠN</span>
                     </div>
                     <div className="relative">
                       <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -236,18 +234,18 @@ export default function RegisterPage() {
                         disabled={isLoading}
                         value={formData.address}
                         onChange={handleChange}
-                        placeholder="Street address, building/suite, district, city..."
+                        placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố..."
                         className="block w-full pl-9 pr-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white disabled:opacity-60 transition-all"
                       />
                     </div>
                   </div>
 
-                  {/* Row 2: Password & Confirm Password */}
+                  {/* Row 2: Password & Xác nhận mật khẩu */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Password */}
                     <div>
                       <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Password <span className="text-red-500">*</span>
+                        Mật khẩu <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -256,11 +254,12 @@ export default function RegisterPage() {
                         <input
                           type={showPassword ? 'text' : 'password'}
                           name="password"
+                          minLength={8}
                           required
                           disabled={isLoading}
                           value={formData.password}
                           onChange={handleChange}
-                          placeholder="Min. 8 characters"
+                          placeholder="Tối thiểu 8 ký tự"
                           className="block w-full pl-9 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white disabled:opacity-60 transition-all"
                         />
                         <button
@@ -273,10 +272,10 @@ export default function RegisterPage() {
                       </div>
                     </div>
 
-                    {/* Confirm Password */}
+                    {/* Xác nhận mật khẩu */}
                     <div>
                       <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide mb-1.5">
-                        Confirm Password <span className="text-red-500">*</span>
+                        Xác nhận mật khẩu <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
                         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
@@ -289,7 +288,7 @@ export default function RegisterPage() {
                           disabled={isLoading}
                           value={formData.confirmPassword}
                           onChange={handleChange}
-                          placeholder="Re-enter password"
+                          placeholder="Nhập lại mật khẩu"
                           className="block w-full pl-9 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:bg-white disabled:opacity-60 transition-all"
                         />
                         <button
@@ -306,21 +305,21 @@ export default function RegisterPage() {
                   {/* Password Entropy Box */}
                   <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
                     <div className="flex justify-between items-center text-xs mb-2">
-                      <span className="font-mono text-slate-500 uppercase tracking-wider">PASSWORD ENTROPY</span>
-                      <span className="font-semibold text-slate-700">Standard</span>
+                      <span className="font-mono text-slate-500 uppercase tracking-wider">GỢI Ý MẬT KHẨU</span>
+                      <span className="font-semibold text-slate-700">Tăng độ an toàn</span>
                     </div>
                     <div className="flex items-center space-x-4 text-[11px] text-slate-500">
                       <span className={`flex items-center ${isMinLength ? 'text-emerald-600 font-medium' : ''}`}>
                         <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${isMinLength ? 'bg-emerald-500' : 'bg-slate-300'}`}></span>
-                        8+ characters
+                        Ít nhất 8 ký tự
                       </span>
                       <span className={`flex items-center ${hasDigit ? 'text-emerald-600 font-medium' : ''}`}>
                         <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${hasDigit ? 'bg-emerald-500' : 'bg-slate-300'}`}></span>
-                        Includes digit
+                        Nên có chữ số
                       </span>
                       <span className={`flex items-center ${hasUpperAndSymbol ? 'text-emerald-600 font-medium' : ''}`}>
                         <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${hasUpperAndSymbol ? 'bg-emerald-500' : 'bg-slate-300'}`}></span>
-                        Upper & Symbol
+                        Nên có chữ hoa và ký tự đặc biệt
                       </span>
                     </div>
                   </div>
@@ -337,7 +336,7 @@ export default function RegisterPage() {
                       className="mt-0.5 w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 transition cursor-pointer"
                     />
                     <label htmlFor="agreeTerms" className="text-xs text-slate-600 leading-normal select-none cursor-pointer">
-                      I agree to the <a href="#terms" className="font-semibold text-blue-600 hover:underline">ApexSport Terms of Service</a>, athlete telemetry conditions, and <a href="#privacy" className="font-semibold text-blue-600 hover:underline">Privacy Policy</a>.
+                      Tôi đồng ý với Điều khoản sử dụng ApexSport và Chính sách bảo mật.
                     </label>
                   </div>
 
@@ -350,11 +349,11 @@ export default function RegisterPage() {
                     {isLoading ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Processing Registration...</span>
+                        <span>Đang đăng ký...</span>
                       </>
                     ) : (
                       <>
-                        <span>Proceed to OTP Verification</span>
+                        <span>Tiếp tục xác thực OTP</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}
@@ -362,19 +361,19 @@ export default function RegisterPage() {
                 </form>
 
                 {/* OTP Passcode Info Box */}
-                <div className="mt-4 p-3.5 bg-blue-50/60 border border-blue-100 rounded-xl text-xs text-blue-900 flex items-start space-x-2.5">
+                <div id="registration-help" className="mt-4 scroll-mt-32 p-3.5 bg-blue-50/60 border border-blue-100 rounded-xl text-xs text-blue-900 flex items-start space-x-2.5">
                   <Mail className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                   <p className="leading-relaxed">
-                    <span className="font-semibold">One-Time Passcode Protocol:</span> A 6-digit verification code will be dispatched to your email immediately upon form submission.
+                    <span className="font-semibold">Xác thực tài khoản:</span> Nếu yêu cầu hợp lệ, bạn sẽ nhận được mã xác thực gồm 6 chữ số qua email.
                   </p>
                 </div>
               </div>
 
               {/* Already registered */}
               <div className="mt-8 text-center text-xs text-slate-500">
-                Already registered?{' '}
+                Bạn đã có tài khoản?{' '}
                 <NavLink to="/login" className="font-bold text-blue-600 hover:text-blue-700 hover:underline">
-                  Sign In to Apex
+                  Đăng nhập ApexSport
                 </NavLink>
               </div>
             </div>
@@ -382,34 +381,34 @@ export default function RegisterPage() {
             {/* Cột phải: Info Showcase Banner */}
             <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
               <div className="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between min-h-[480px]">
-                <img 
-                  src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?q=80&w=1000&auto=format&fit=crop" 
-                  alt="Track & Field Athlete" 
+                <img
+                  src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?q=80&w=1000&auto=format&fit=crop"
+                  alt="Vận động viên điền kinh"
                   className="absolute inset-0 w-full h-full object-cover object-center opacity-30 mix-blend-luminosity"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/80 to-transparent" />
 
                 <div className="relative z-10 flex items-center justify-between text-[11px] font-mono text-slate-300">
                   <span className="bg-slate-800/80 backdrop-blur-md px-2.5 py-1 rounded border border-slate-700">
-                    APEX DIVISION 2025
+                    APEXSPORT
                   </span>
                 </div>
 
                 <div className="relative z-10 my-auto py-6">
                   <span className="text-[10px] font-mono tracking-widest text-slate-400 uppercase">
-                    HIGH-PRECISION GEAR
+                    TRANG BỊ THỂ THAO
                   </span>
                   <h2 className="text-2xl font-extrabold text-white mt-1 mb-6 leading-tight">
-                    Engineered for Peak Human Velocity.
+                    Bứt phá giới hạn của bạn.
                   </h2>
 
                   <div className="space-y-4">
                     <div className="flex items-start space-x-3">
                       <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
                       <div>
-                        <h3 className="text-xs font-bold text-white">100% Certified Gear Warranty</h3>
+                        <h3 className="text-xs font-bold text-white">Trang bị cho mỗi buổi tập</h3>
                         <p className="text-[11px] text-slate-300 mt-0.5 font-light leading-normal">
-                          Every technical sneaker, carbon weave top, and hydration kit carries an authenticated 12-month structural guarantee.
+                          Khám phá giày, quần áo và dụng cụ phù hợp với môn thể thao yêu thích.
                         </p>
                       </div>
                     </div>
@@ -417,9 +416,9 @@ export default function RegisterPage() {
                     <div className="flex items-start space-x-3">
                       <Lock className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
                       <div>
-                        <h3 className="text-xs font-bold text-white">Encrypted Account Security</h3>
+                        <h3 className="text-xs font-bold text-white">Xác thực tài khoản</h3>
                         <p className="text-[11px] text-slate-300 mt-0.5 font-light leading-normal">
-                          End-to-end credential isolation, OTP authorization handshakes, and strict zero third-party telemetry exposure.
+                          Tài khoản được kích hoạt sau khi xác thực mã OTP gửi qua email.
                         </p>
                       </div>
                     </div>
@@ -427,9 +426,9 @@ export default function RegisterPage() {
                     <div className="flex items-start space-x-3">
                       <Zap className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                       <div>
-                        <h3 className="text-xs font-bold text-white">Instant Order Telemetry</h3>
+                        <h3 className="text-xs font-bold text-white">Mua sắm thuận tiện</h3>
                         <p className="text-[11px] text-slate-300 mt-0.5 font-light leading-normal">
-                          Microsecond dispatch updates from warehouse hubs straight to your athlete profile console.
+                          Dễ dàng tìm kiếm và lựa chọn sản phẩm theo danh mục.
                         </p>
                       </div>
                     </div>
@@ -442,13 +441,13 @@ export default function RegisterPage() {
                       <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></span>
                     </div>
                     <div>
-                      <p className="text-[9px] font-mono text-slate-400 uppercase">FULFILLMENT SLA</p>
-                      <p className="font-bold text-white">99.4% On-Schedule</p>
+                      <p className="text-[9px] font-mono text-slate-400 uppercase">CÙNG BẠN</p>
+                      <p className="font-bold text-white">Mỗi buổi tập</p>
                     </div>
                   </div>
                   <div>
-                    <p className="text-[9px] font-mono text-slate-400 uppercase">NETWORK HUBS</p>
-                    <p className="font-bold text-white">48 Nationwide</p>
+                    <p className="text-[9px] font-mono text-slate-400 uppercase">KHÁM PHÁ</p>
+                    <p className="font-bold text-white">Sản phẩm thể thao</p>
                   </div>
                 </div>
               </div>
@@ -458,12 +457,12 @@ export default function RegisterPage() {
                 <div className="flex items-center space-x-3">
                   <HelpCircle className="w-5 h-5 text-blue-600 shrink-0" />
                   <div>
-                    <h4 className="text-xs font-bold text-slate-800">Need Registration Assistance?</h4>
-                    <p className="text-[11px] text-slate-500">Apex Lab Advisors are standing by 24/7</p>
+                    <h4 className="text-xs font-bold text-slate-800">Cần hỗ trợ đăng ký?</h4>
+                    <p className="text-[11px] text-slate-500">Kiểm tra lại thông tin và email xác thực của bạn.</p>
                   </div>
                 </div>
-                <a href="#help" className="text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline shrink-0">
-                  Get Help
+                <a href="#registration-help" className="text-xs font-bold text-blue-600 hover:text-blue-700 hover:underline shrink-0">
+                  Xem hướng dẫn
                 </a>
               </div>
 

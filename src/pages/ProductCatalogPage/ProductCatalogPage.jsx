@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { useAuth } from '../../auth/useAuth';
 import ProductGrid from './components/ProductGrid';
 import Pagination from './components/Pagination';
 import ProductAdminModal from '../../components/ProductAdminModal';
@@ -140,6 +141,7 @@ const FALLBACK_PRODUCTS = [
 ];
 
 export default function ProductCatalogPage() {
+    const { isAdmin } = useAuth();
     const [searchParams] = useSearchParams();
     const initialSearch = searchParams.get('search') || '';
     const initialCategoryId = searchParams.get('categoryId') || '';
@@ -301,6 +303,7 @@ export default function ProductCatalogPage() {
     };
 
     const handleDelete = async (id) => {
+        if (!isAdmin) return;
         if (!window.confirm('Are you sure you want to delete this product?')) return;
         try {
             await deleteProduct(id);
@@ -541,7 +544,7 @@ export default function ProductCatalogPage() {
                         </fieldset>
 
                         {/* Admin button */}
-                        <button
+                        {isAdmin && <button
                             onClick={() => { setEditingProduct(null); setIsAdminModalOpen(true); }}
                             className="w-full py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-2xl text-xs font-bold shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 transition-all active:scale-[0.98]"
                         >
@@ -549,7 +552,7 @@ export default function ProductCatalogPage() {
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 4v16m8-8H4" />
                             </svg>
                             Add Product (Admin)
-                        </button>
+                        </button>}
                     </div>
                 </aside>
 
@@ -576,8 +579,8 @@ export default function ProductCatalogPage() {
                         sortBy={filters.sortBy}
                         direction={filters.direction}
                         onSortChange={(sortBy, direction) => applyFilter({ sortBy, direction })}
-                        onEditProduct={(p) => { setEditingProduct(p); setIsAdminModalOpen(true); }}
-                        onDeleteProduct={handleDelete}
+                        onEditProduct={isAdmin ? (p) => { setEditingProduct(p); setIsAdminModalOpen(true); } : undefined}
+                        onDeleteProduct={isAdmin ? handleDelete : undefined}
                         totalCount={totalElements}
                     />
 
@@ -594,7 +597,7 @@ export default function ProductCatalogPage() {
 
             {/* Admin modal */}
             <ProductAdminModal
-                isOpen={isAdminModalOpen}
+                isOpen={isAdmin && isAdminModalOpen}
                 onClose={() => setIsAdminModalOpen(false)}
                 editingProduct={editingProduct}
                 onSuccess={fetchProducts}

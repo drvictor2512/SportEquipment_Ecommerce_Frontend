@@ -1,29 +1,30 @@
-import React, { useState } from 'react';
-import { 
-  ShieldCheck, 
-  Lock, 
-  Mail, 
-  Eye, 
-  EyeOff, 
-  Zap, 
-  CheckCircle2, 
-  X, 
+import { useState } from 'react';
+import {
+  ShieldCheck,
+  Lock,
+  Mail,
+  Eye,
+  EyeOff,
+  Zap,
+  CheckCircle2,
+  X,
   Loader2,
   AlertCircle
 } from 'lucide-react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 
 // Import API đăng nhập
-import { login } from '../api/authApi';
+import { useAuth } from '../auth/useAuth';
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { signIn } = useAuth();
 
   // State Form
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [keepVerified, setKeepVerified] = useState(true);
   const [showAlert, setShowAlert] = useState(true);
 
   // State Xử lý API & Loading
@@ -38,24 +39,20 @@ export default function LoginPage() {
 
     try {
       // Gọi API Login từ authApi (authApi đã tự động lưu token qua setTokens nếu thành công)
-      const response = await login({
-        email,
-        password,
-        keepVerified
-      });
-
-      console.log('Login successful:', response.data);
-
-      // Đăng nhập thành công -> Chuyển hướng về trang chủ / sản phẩm + reload
-      window.location.href = '/'
+      const user = await signIn({ email: email.trim(), password });
+      const from = location.state?.from;
+      const safeFrom = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//')
+        && !/^\/(login|register|forgot-password)(\/|\?|$)/.test(from)
+        && (user.role === 'ADMIN' || !/^\/admin(\/|\?|$)/.test(from));
+      navigate(safeFrom ? from : user.role === 'ADMIN' ? '/admin' : '/', { replace: true });
     } catch (error) {
       console.error('Login error:', error);
-      
+
       // Lấy thông báo lỗi từ response API backend theo cấu trúc chuẩn của Swagger
-      const apiErrorMsg = error?.response?.data?.message 
-        || error?.response?.data?.error 
-        || 'Đăng nhập thất bại. Vui lòng kiểm tra lại Email và Mật khẩu!';
-      
+      const apiErrorMsg = error?.response?.data?.message
+        || error?.response?.data?.error
+        || error.message || 'Đăng nhập thất bại. Vui lòng kiểm tra lại email và mật khẩu!';
+
       setErrorMessage(apiErrorMsg);
     } finally {
       setIsLoading(false);
@@ -67,12 +64,12 @@ export default function LoginPage() {
 
       <main className="flex-1 flex items-center justify-center py-10 px-4 sm:px-6 lg:px-8">
         <div className="w-full max-w-6xl bg-white rounded-2xl shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 border border-slate-100">
-          
+
           {/* Cột trái: Hero Section */}
           <div className="lg:col-span-6 relative bg-slate-900 text-white min-h-[500px] lg:min-h-[640px] flex flex-col justify-between p-8 sm:p-10 overflow-hidden">
-            <img 
-              src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?q=80&w=1200&auto=format&fit=crop" 
-              alt="Athlete Running" 
+            <img
+              src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?q=80&w=1200&auto=format&fit=crop"
+              alt="Vận động viên chạy bộ"
               className="absolute inset-0 w-full h-full object-cover object-center opacity-40 mix-blend-luminosity scale-105 transition-transform duration-700 hover:scale-100"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-slate-900/30" />
@@ -80,35 +77,35 @@ export default function LoginPage() {
             <div className="relative z-10 flex items-center justify-between text-xs font-mono tracking-wider text-slate-300">
               <div className="flex items-center space-x-2 bg-slate-900/80 backdrop-blur-md px-3 py-1.5 rounded-full border border-slate-700/50">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                <span>NEURAL BIO-LINK • ACTIVE</span>
+                <span>APEXSPORT • ĐỒNG HÀNH CÙNG BẠN</span>
               </div>
-              <span className="text-slate-400 text-[11px] hidden sm:inline">SYS.VER 4.19 / SECURE GATE</span>
+              <span className="text-slate-400 text-[11px] hidden sm:inline">CHÀO MỪNG BẠN TRỞ LẠI</span>
             </div>
 
             <div className="relative z-10 my-auto py-12">
               <span className="inline-block text-xs font-semibold tracking-widest text-slate-400 uppercase mb-2">
-                Performance Matrix ID
+                Tài khoản ApexSport
               </span>
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-tight mb-4">
-                Precision starts with single-digit calibration.
+                Sẵn sàng chinh phục mục tiêu mới.
               </h1>
               <p className="text-slate-300 text-sm sm:text-base max-w-md font-light leading-relaxed">
-                Access real-time telemetry, personalized aerodynamic gear allocations, and rapid-checkout reservations.
+                Đăng nhập để khám phá sản phẩm thể thao và lựa chọn trang bị phù hợp với bạn.
               </p>
             </div>
 
             <div className="relative z-10 grid grid-cols-3 gap-3 pt-6 border-t border-slate-800/80 bg-slate-950/40 backdrop-blur-sm -mx-2 px-4 py-3 rounded-xl">
               <div>
-                <p className="text-[10px] text-slate-400 uppercase tracking-wider font-mono">Response Latency</p>
-                <p className="text-lg font-bold text-white mt-0.5">14<span className="text-xs font-normal text-slate-400 ml-0.5">ms</span></p>
+                <p className="text-[10px] text-slate-400 uppercase tracking-wider font-mono">Khám phá</p>
+                <p className="text-lg font-bold text-white mt-0.5">Sản phẩm</p>
               </div>
               <div>
-                <p className="text-[10px] text-slate-400 uppercase tracking-wider font-mono">Vessel Encr</p>
-                <p className="text-lg font-bold text-white mt-0.5">AES-256</p>
+                <p className="text-[10px] text-slate-400 uppercase tracking-wider font-mono">Trang bị</p>
+                <p className="text-lg font-bold text-white mt-0.5">Thể thao</p>
               </div>
               <div>
-                <p className="text-[10px] text-slate-400 uppercase tracking-wider font-mono">Auth Core</p>
-                <p className="text-lg font-bold text-emerald-400 mt-0.5">99.99%</p>
+                <p className="text-[10px] text-slate-400 uppercase tracking-wider font-mono">Đồng hành</p>
+                <p className="text-lg font-bold text-emerald-400 mt-0.5">Mỗi ngày</p>
               </div>
             </div>
           </div>
@@ -118,22 +115,23 @@ export default function LoginPage() {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold tracking-wider text-blue-600 uppercase">
-                  Athlete Authentication
+                  Đăng nhập tài khoản
                 </span>
                 <div className="flex items-center text-xs text-slate-400 font-mono bg-slate-100 px-2.5 py-1 rounded-md">
                   <ShieldCheck className="w-3.5 h-3.5 text-blue-500 mr-1.5" />
-                  TLS 1.3 SECURED
+                  CHÀO MỪNG BẠN
                 </div>
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-                Sign In to Apex
+                Đăng nhập ApexSport
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-1.5 leading-relaxed">
-                Verify your credentials to synchronise gear caches, training regimens, and active orders.
+                Nhập email và mật khẩu để tiếp tục mua sắm tại ApexSport.
               </p>
 
               {/* Box Thông Báo Lỗi API (nếu có) */}
+              {location.state?.message && <p role="status" className="mt-4 text-sm text-green-700">{location.state.message}</p>}
               {errorMessage && (
                 <div className="mt-5 p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-start space-x-2.5 text-xs text-red-700 animate-fadeIn">
                   <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
@@ -150,13 +148,13 @@ export default function LoginPage() {
                   <div className="flex items-start space-x-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                     <div>
-                      <p className="font-semibold text-slate-800">Intelligent Role Routing Enabled</p>
+                      <p className="font-semibold text-slate-800">Truy cập theo vai trò tài khoản</p>
                       <p className="text-slate-500 text-[11px] mt-0.5 leading-normal">
-                        Athletes & Customers are directed to the Performance Storefront; verified System Administrators route automatically to Admin Central Operations.
+                        Khách hàng sẽ đến cửa hàng. Quản trị viên sẽ được chuyển đến trang quản trị sau khi đăng nhập.
                       </p>
                     </div>
                   </div>
-                  <button 
+                  <button
                     onClick={() => setShowAlert(false)}
                     className="text-slate-400 hover:text-slate-600 p-0.5 rounded transition-colors"
                   >
@@ -171,9 +169,9 @@ export default function LoginPage() {
                 <div>
                   <div className="flex justify-between items-center mb-1.5">
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide">
-                      Athlete Workmail / Profile Email
+                      Địa chỉ email
                     </label>
-                    <span className="text-[10px] font-bold text-slate-400 tracking-wider">REQUIRED</span>
+                    <span className="text-[10px] font-bold text-slate-400 tracking-wider">BẮT BUỘC</span>
                   </div>
                   <div className="relative rounded-lg shadow-sm">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -181,6 +179,7 @@ export default function LoginPage() {
                     </div>
                     <input
                       type="email"
+                      autoComplete="email"
                       required
                       disabled={isLoading}
                       value={email}
@@ -195,20 +194,21 @@ export default function LoginPage() {
                 <div>
                   <div className="flex justify-between items-center mb-1.5">
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wide">
-                      Security Access Key / Password
+                      Mật khẩu
                     </label>
-                    <a 
-                      href="/forgot-password" 
+                    <NavLink
+                      to="/forgot-password"
                       className="text-xs font-semibold text-blue-600 hover:text-blue-700 hover:underline"
                     >
-                      Forgot Password?
-                    </a>
+                      Quên mật khẩu?
+                    </NavLink>
                   </div>
                   <div className="relative rounded-lg shadow-sm">
                     <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
                       <Lock className="w-4 h-4" />
                     </div>
                     <input
+                      autoComplete="current-password"
                       type={showPassword ? 'text' : 'password'}
                       required
                       disabled={isLoading}
@@ -227,23 +227,6 @@ export default function LoginPage() {
                   </div>
                 </div>
 
-                {/* Checkbox Options */}
-                <div className="flex items-center justify-between text-xs py-1">
-                  <label className="flex items-center space-x-2.5 cursor-pointer select-none text-slate-600">
-                    <input
-                      type="checkbox"
-                      checked={keepVerified}
-                      onChange={(e) => setKeepVerified(e.target.checked)}
-                      className="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 transition cursor-pointer"
-                    />
-                    <span className="font-medium">Keep workstation verified for 30 days</span>
-                  </label>
-                  <span className="inline-flex items-center font-mono font-bold text-[11px] text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5" />
-                    2FA ARMED
-                  </span>
-                </div>
-
                 {/* Submit Button */}
                 <button
                   type="submit"
@@ -253,11 +236,11 @@ export default function LoginPage() {
                   {isLoading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Authenticating...</span>
+                      <span>Đang đăng nhập...</span>
                     </>
                   ) : (
                     <>
-                      <span>Sign In / Authenticate</span>
+                      <span>Đăng nhập</span>
                       <Zap className="w-4 h-4 fill-current" />
                     </>
                   )}
@@ -268,12 +251,12 @@ export default function LoginPage() {
             {/* Link đăng ký */}
             <div className="mt-8 pt-5 border-t border-slate-100 text-center">
               <div className="p-3 bg-slate-50 rounded-xl flex items-center justify-center space-x-2 text-xs sm:text-sm">
-                <span className="text-slate-500">New to ApexSport?</span>
-                <NavLink 
-                  to="/register" 
+                <span className="text-slate-500">Bạn chưa có tài khoản?</span>
+                <NavLink
+                  to="/register"
                   className="font-bold text-blue-600 hover:text-blue-700 hover:underline transition-colors"
                 >
-                  Create an Athlete Account
+                  Tạo tài khoản ApexSport
                 </NavLink>
               </div>
             </div>

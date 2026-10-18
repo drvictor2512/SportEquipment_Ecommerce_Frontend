@@ -27,6 +27,9 @@ export const login = async (data) => {
 
     if (token && refreshToken) {
         setTokens(token, refreshToken);
+    } else {
+        clearTokens();
+        throw new Error('Máy chủ không trả về phiên đăng nhập hợp lệ.');
     }
 
     return response;

@@ -34,6 +34,9 @@ export const setTokens = (token, refreshToken) => {
 export const clearTokens = () => {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+    window.dispatchEvent(new Event('auth:expired'));
 };
 
 // =========================
@@ -131,7 +134,7 @@ apiClient.interceptors.response.use(
         try {
 
             const response = await axios.post(
-                `/api/auth/refresh`,
+                `${BASE_URL}/api/auth/refresh`,
                 {
                     refreshToken,
                 },
@@ -188,7 +191,6 @@ const isAuthRequest = (url = "") => {
         "/api/auth/verify-register",
         "/api/auth/resend-register",
         "/api/auth/refresh",
-        "/api/auth/logout",
         "/api/auth/forgot-password",
         "/api/auth/reset-password",
     ];
