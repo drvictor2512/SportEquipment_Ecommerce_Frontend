@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { forgotPassword, resetPassword } from '../api/authApi';
+import { forgotPassword, resetPassword } from '../../api/authApi';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
