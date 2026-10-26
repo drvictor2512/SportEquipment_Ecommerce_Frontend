@@ -1,9 +1,8 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
-import { getCategoryLabel } from '../utils/categoryLabels';
 
-export default function Header({ categories = [], selectedCategoryId = '', searchValue = '', onSearchChange, onSearchClear, onSearchSubmit, onCategorySelect }) {
+export default function Header({ searchValue = '', onSearchChange, onSearchClear, onSearchSubmit }) {
   const [localSearch, setLocalSearch] = useState('');
   const [logoutError, setLogoutError] = useState('');
   const { user, isAdmin, loading, signOut } = useAuth();
@@ -35,9 +34,6 @@ export default function Header({ categories = [], selectedCategoryId = '', searc
       </nav>
       {!loading && (user ? <div className="flex items-center gap-3 text-sm"><span className="max-w-44 truncate" title={user.email}>{user.fullName || user.email}</span><button onClick={handleLogout} className="text-red-600">Đăng xuất</button></div> : <div className="flex gap-3 text-sm font-semibold"><Link to="/login">Đăng nhập</Link><Link to="/register" className="text-blue-600">Đăng ký</Link></div>)}
     </div>
-    {categories.length > 0 && <nav id="categories" aria-label="Danh mục sản phẩm" className="border-t border-slate-100"><div className="mx-auto flex max-w-[1400px] gap-6 overflow-x-auto px-6 py-2 text-sm">
-      {categories.map((category) => <button key={category.id} onClick={() => onCategorySelect ? onCategorySelect(category.id) : navigate(`/catalog?categoryId=${encodeURIComponent(category.id)}`)} className={`shrink-0 ${String(category.id) === String(selectedCategoryId) ? 'font-bold text-blue-600' : 'text-slate-600'}`}>{getCategoryLabel(category.name)}</button>)}
-    </div></nav>}
     {logoutError && <p role="alert" className="px-6 py-2 text-sm text-red-600">{logoutError}</p>}
   </header>;
 }

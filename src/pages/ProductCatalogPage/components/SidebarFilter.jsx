@@ -24,9 +24,6 @@ export default function SidebarFilter({
         Training: true,
     });
 
-    // Selected inventory status
-    const [inventoryStatus, setInventoryStatus] = useState(filters.inventoryStatus || 'ACTIVE');
-
     // Sync from outside filters
     useEffect(() => {
         if (filters.name !== undefined) setLocalSearch(filters.name);
@@ -41,7 +38,6 @@ export default function SidebarFilter({
     if (filters.categoryId) activeCount++;
     if (filters.subCategoryId) activeCount++;
     if ((filters.minPrice && filters.minPrice !== 0) || (filters.maxPrice && filters.maxPrice !== 1000)) activeCount++;
-    if (inventoryStatus === 'ACTIVE') activeCount++;
     if (activeCount === 0) activeCount = 3; // Default visual match
 
     const handleSearchKeyDown = (e) => {
@@ -74,11 +70,6 @@ export default function SidebarFilter({
         } else {
             onFilterChange({ brand: brandName });
         }
-    };
-
-    const handleStatusSelect = (status) => {
-        setInventoryStatus(status);
-        onFilterChange({ inventoryStatus: status });
     };
 
     return (
@@ -367,68 +358,6 @@ export default function SidebarFilter({
                                 className="w-full bg-transparent focus:outline-none text-slate-800 text-xs font-bold"
                             />
                         </div>
-                    </div>
-                </div>
-
-                {/* Section: INVENTORY STATUS */}
-                <div className="space-y-3 pt-1">
-                    <h3 className="font-extrabold text-[11px] uppercase tracking-wider text-slate-400">
-                        INVENTORY STATUS
-                    </h3>
-
-                    <div className="space-y-2.5 text-xs">
-                        {/* 1. All Statuses */}
-                        <label
-                            onClick={() => handleStatusSelect('ALL')}
-                            className="flex items-center gap-2.5 cursor-pointer text-slate-600 hover:text-slate-900"
-                        >
-                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${inventoryStatus === 'ALL' ? 'border-blue-600' : 'border-slate-300'}`}>
-                                {inventoryStatus === 'ALL' && <div className="w-2 h-2 rounded-full bg-blue-600"></div>}
-                            </div>
-                            <span className={inventoryStatus === 'ALL' ? 'font-bold text-slate-900' : 'font-medium'}>
-                                All Statuses
-                            </span>
-                        </label>
-
-                        {/* 2. Active Stock Only (Selected with green dot) */}
-                        <label
-                            onClick={() => handleStatusSelect('ACTIVE')}
-                            className="flex items-center gap-2.5 cursor-pointer"
-                        >
-                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${inventoryStatus === 'ACTIVE' ? 'border-blue-600' : 'border-slate-300'}`}>
-                                {inventoryStatus === 'ACTIVE' && <div className="w-2 h-2 rounded-full bg-blue-600"></div>}
-                            </div>
-                            <span className="flex items-center gap-1.5 font-bold text-slate-900">
-                                <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
-                                Active Stock Only
-                            </span>
-                        </label>
-
-                        {/* 3. Include Out of Stock */}
-                        <label
-                            onClick={() => handleStatusSelect('INCLUDE_OUT_OF_STOCK')}
-                            className="flex items-center gap-2.5 cursor-pointer text-slate-600 hover:text-slate-900"
-                        >
-                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${inventoryStatus === 'INCLUDE_OUT_OF_STOCK' ? 'border-blue-600' : 'border-slate-300'}`}>
-                                {inventoryStatus === 'INCLUDE_OUT_OF_STOCK' && <div className="w-2 h-2 rounded-full bg-blue-600"></div>}
-                            </div>
-                            <span className={inventoryStatus === 'INCLUDE_OUT_OF_STOCK' ? 'font-bold text-slate-900' : 'font-medium'}>
-                                Include Out of Stock
-                            </span>
-                        </label>
-
-                        {/* 4. Archived / Inactive */}
-                        <label
-                            onClick={() => handleStatusSelect('INACTIVE')}
-                            className="flex items-center gap-2.5 cursor-pointer text-slate-600 hover:text-slate-900"
-                        >
-                            <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${inventoryStatus === 'INACTIVE' ? 'border-blue-600' : 'border-slate-300'}`}>
-                                {inventoryStatus === 'INACTIVE' && <div className="w-2 h-2 rounded-full bg-blue-600"></div>}
-                            </div>
-                            <span className={inventoryStatus === 'INACTIVE' ? 'font-bold text-slate-900' : 'font-medium'}>
-                                Archived / Inactive
-                            </span>
-                        </label>
                     </div>
                 </div>
 

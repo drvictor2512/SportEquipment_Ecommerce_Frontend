@@ -51,6 +51,30 @@ export const deleteMyReview = async (id, version) => {
     });
 };
 
+/**
+ * Lấy danh sách review quản trị (chỉ schema mới).
+ * GET /api/admin/reviews
+ */
+export const getAdminReviews = async (params = {}) => {
+    return apiClient.get("/api/admin/reviews", { params });
+};
+
+/**
+ * Ẩn review và ghi audit ở backend.
+ * POST /api/admin/reviews/{id}/hide
+ */
+export const hideAdminReview = async (id, data) => {
+    return apiClient.post(`/api/admin/reviews/${encodeURIComponent(id)}/hide`, data);
+};
+
+/**
+ * Hiện lại review đã ẩn và ghi audit ở backend.
+ * POST /api/admin/reviews/{id}/unhide
+ */
+export const unhideAdminReview = async (id, data) => {
+    return apiClient.post(`/api/admin/reviews/${encodeURIComponent(id)}/unhide`, data);
+};
+
 export default {
     getProductReviews,
     getProductReviewSummary,
@@ -58,4 +82,7 @@ export default {
     getMyReviews,
     updateMyReview,
     deleteMyReview,
+    getAdminReviews,
+    hideAdminReview,
+    unhideAdminReview,
 };

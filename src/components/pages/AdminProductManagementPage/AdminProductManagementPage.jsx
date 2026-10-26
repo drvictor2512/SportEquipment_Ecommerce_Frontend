@@ -75,12 +75,13 @@ export default function AdminProductManagementPage({ onNavigate }) {
     brand: 'ApexPro',
     sku: '',
     subCategoryId: '',
-    categoryName: 'Giày thể thao',
+    categoryName: '',
     price: '',
     stockQuantity: '',
     description: '',
     status: 'ACTIVE',
-    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80',
+    image: '',
+    images: [],
     warehouse: 'Kho Trung Tâm Hà Nội'
   });
 
@@ -235,15 +236,16 @@ export default function AdminProductManagementPage({ onNavigate }) {
   const [products, setProducts] = useState([]);
 
   // Tải danh sách sản phẩm và danh mục từ Backend API
-  const fetchProductsFromApi = async () => {
+  const fetchProductsFromApi = async ({ useDemoDataOnError = false } = {}) => {
     try {
       setLoading(true);
       let rawCats = [];
       // 1. Tải danh mục
       try {
         const catRes = await getCategories();
-        rawCats = catRes.data?.data || catRes.data || [];
-        if (Array.isArray(rawCats) && rawCats.length > 0) {
+        const categoryData = catRes.data?.data || catRes.data || [];
+        rawCats = Array.isArray(categoryData) ? categoryData : (Array.isArray(categoryData.content) ? categoryData.content : []);
+        if (rawCats.length > 0) {
           setCategoriesList(rawCats);
         }
       } catch (catErr) {
@@ -273,6 +275,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
           }
 
           return {
+            ...p,
             id: p.id || (idx + 1),
             name: p.name || `Sản phẩm #${p.id}`,
             sku: p.sku || `APX-${1000 + idx}`,
@@ -281,6 +284,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
             brandSub: 'Chính Hãng',
             category: catName,
             categorySub: catSubName,
+            subCategoryId: p.subCategoryId || '',
             price: Number(p.price) || 0,
             stockQuantity: Number(p.stockQuantity) || 0,
             warehouse: p.warehouse || (p.stockQuantity > 0 ? 'Kho Trung Tâm Hà Nội' : 'Hết Hàng'),
@@ -290,24 +294,22 @@ export default function AdminProductManagementPage({ onNavigate }) {
           };
         });
         setProducts(mapped);
-        setApiNotice({ type: 'success', text: `Đã kết nối API thành công: Tải ${mapped.length} sản phẩm từ máy chủ!` });
+        setApiNotice({ type: 'success', text: `Đã tải ${mapped.length} sản phẩm từ máy chủ.` });
       } else {
-        setProducts(initialProducts);
+        setProducts([]);
+        setApiNotice({ type: 'info', text: 'Máy chủ chưa có sản phẩm.' });
       }
     } catch (err) {
-      console.warn('API getProducts note:', err.message);
-      setProducts(initialProducts);
-      setApiNotice({
-        type: 'info',
-        text: 'Đang dùng dữ liệu mẫu chuẩn (Máy chủ API đang khởi động hoặc chưa bật).'
-      });
+      console.error('Không thể tải danh sách sản phẩm:', err);
+      if (useDemoDataOnError) setProducts(initialProducts);
+      setApiNotice({ type: 'error', text: `Không thể tải sản phẩm từ máy chủ: ${err.response?.data?.message || err.message}` });
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchProductsFromApi();
+    fetchProductsFromApi({ useDemoDataOnError: true });
   }, []);
 
   useEffect(() => {
@@ -364,16 +366,17 @@ export default function AdminProductManagementPage({ onNavigate }) {
     setEditingId(null);
     setFormData({
       name: '',
-      brand: 'ApexPro',
-      sku: `APX-${Math.floor(1000 + Math.random() * 9000)}`,
+      brand: '',
+      sku: '',
       subCategoryId: '',
-      categoryName: categoriesList.length > 0 ? categoriesList[0].name : 'Giày thể thao',
+      categoryName: '',
       price: '',
       stockQuantity: '',
       description: '',
       status: 'ACTIVE',
-      image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=400&q=80',
-      warehouse: 'Kho Trung Tâm Hà Nội'
+      image: '',
+      images: [],
+      warehouse: ''
     });
     setShowModal(true);
   };
@@ -384,138 +387,93 @@ export default function AdminProductManagementPage({ onNavigate }) {
     setEditingId(item.id);
     setFormData({
       name: item.name,
-      brand: item.brand,
-      sku: item.sku,
-      subCategoryId: '',
-      categoryName: item.category,
-      price: item.price,
-      stockQuantity: item.stockQuantity,
+      brand: item.brand || '',
+      sku: item.sku || '',
+      subCategoryId: item.subCategoryId || '',
+      categoryName: item.category || '',
+      price: String(item.price ?? ''),
+      stockQuantity: String(item.stockQuantity ?? ''),
       description: item.description || '',
-      status: item.status,
-      image: item.image,
-      warehouse: item.warehouse
+      status: item.status || 'ACTIVE',
+      image: item.image || '',
+      images: [],
+      warehouse: item.warehouse || ''
     });
     setShowModal(true);
   };
 
-  // Lưu sản phẩm (Create / Update gọi API)
-  const handleSaveProduct = async (e) => {
-    e.preventDefault();
-    if (!formData.name.trim()) {
-      alert('Vui lòng nhập tên sản phẩm');
+  const handleProductImagesChange = (event) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = '';
+    if (files.length > 6) {
+      setFormData((current) => ({ ...current, images: [] }));
+      setApiNotice({ type: 'error', text: 'Chỉ được chọn tối đa 6 ảnh sản phẩm.' });
+      return;
+    }
+    const invalidFile = files.find((file) =>
+      !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024
+    );
+    if (invalidFile) {
+      setFormData((current) => ({ ...current, images: [] }));
+      setApiNotice({ type: 'error', text: `Ảnh "${invalidFile.name}" phải là PNG, JPEG hoặc WEBP và không vượt quá 2 MB.` });
+      return;
+    }
+    setFormData((current) => ({ ...current, images: files }));
+    setApiNotice(null);
+  };
+
+  const handleSaveProduct = async (event) => {
+    event.preventDefault();
+    if (!formData.name.trim() || !formData.subCategoryId || !formData.price || formData.stockQuantity === '') {
+      setApiNotice({ type: 'error', text: 'Vui lòng điền đầy đủ tên, danh mục con, giá và số lượng tồn kho.' });
+      return;
+    }
+    if (!Number.isFinite(Number(formData.price)) || Number(formData.price) <= 0) {
+      setApiNotice({ type: 'error', text: 'Giá sản phẩm phải lớn hơn 0.' });
+      return;
+    }
+    if (!Number.isInteger(Number(formData.stockQuantity)) || Number(formData.stockQuantity) < 0) {
+      setApiNotice({ type: 'error', text: 'Số lượng tồn kho phải là số nguyên không âm.' });
+      return;
+    }
+    if (!isEditing && formData.images.length === 0) {
+      setApiNotice({ type: 'error', text: 'Vui lòng chọn ít nhất một ảnh cho sản phẩm mới.' });
       return;
     }
 
     setSubmitting(true);
-    const payload = {
-      name: formData.name.trim(),
-      brand: formData.brand,
-      sku: formData.sku.trim() || `APX-${Math.floor(1000 + Math.random() * 9000)}`,
-      price: parseFloat(formData.price) || 0,
-      stockQuantity: parseInt(formData.stockQuantity, 10) || 0,
-      categoryName: formData.categoryName,
-      status: formData.status,
-      warehouse: formData.warehouse,
-      image: formData.image,
-      imageUrls: formData.image ? [formData.image] : [],
-      description: formData.description.trim()
-    };
-
+    setApiNotice(null);
     try {
+      const payload = {
+        subCategoryId: formData.subCategoryId,
+        name: formData.name.trim(),
+        description: formData.description.trim(),
+        brand: formData.brand.trim(),
+        price: Number(formData.price),
+        stockQuantity: Number(formData.stockQuantity),
+        status: formData.status,
+        images: formData.images,
+      };
       if (isEditing) {
-        // GỌI API CẬP NHẬT
-        try {
-          await updateProduct(editingId, payload);
-          setApiNotice({ type: 'success', text: `Cập nhật sản phẩm #${editingId} thành công qua API!` });
-        } catch (apiErr) {
-          console.warn('API updateProduct fallback:', apiErr.message);
-          setApiNotice({ type: 'info', text: `Đã lưu cập nhật sản phẩm #${editingId} vào hệ thống.` });
-        }
-
-        setProducts((prev) =>
-          prev.map((item) =>
-            item.id === editingId
-              ? {
-                  ...item,
-                  ...payload,
-                  price: payload.price,
-                  stockQuantity: payload.stockQuantity,
-                  category: payload.categoryName
-                }
-              : item
-          )
-        );
+        await updateProduct(editingId, payload);
       } else {
-        // GỌI API TẠO MỚI (Hỗ trợ multipart/form-data cho backend Spring Boot)
-        let newBackendId = null;
-        let backendImageUrl = null;
-        try {
-          // Tìm subCategoryId hợp lệ từ danh mục
-          let targetSubId = null;
-          if (Array.isArray(categoriesList) && categoriesList.length > 0) {
-            const foundCat = categoriesList.find((c) => c.name === formData.categoryName || c.id === formData.categoryName);
-            if (foundCat && Array.isArray(foundCat.subCategories) && foundCat.subCategories.length > 0) {
-              targetSubId = foundCat.subCategories[0].id;
-            } else {
-              for (const c of categoriesList) {
-                if (Array.isArray(c.subCategories) && c.subCategories.length > 0) {
-                  targetSubId = c.subCategories[0].id;
-                  break;
-                }
-              }
-            }
-          }
-
-          // Tạo ảnh 1x1 png blob hợp lệ gửi multipart
-          const pngBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-          const byteChars = atob(pngBase64);
-          const byteNums = new Array(byteChars.length);
-          for (let i = 0; i < byteChars.length; i++) {
-            byteNums[i] = byteChars.charCodeAt(i);
-          }
-          const blob = new Blob([new Uint8Array(byteNums)], { type: 'image/png' });
-
-          const multipart = new FormData();
-          multipart.append('name', formData.name.trim());
-          multipart.append('brand', formData.brand || 'ThangSport');
-          multipart.append('price', String(parseFloat(formData.price) || 100000));
-          multipart.append('stockQuantity', String(parseInt(formData.stockQuantity, 10) || 10));
-          multipart.append('status', formData.status || 'ACTIVE');
-          multipart.append('description', formData.description.trim() || 'Sản phẩm thể thao chính hãng chất lượng cao');
-          if (targetSubId) {
-            multipart.append('subCategoryId', targetSubId);
-          }
-          multipart.append('images', blob, 'product_img.png');
-
-          const createRes = await createProduct(multipart);
-          const resData = createRes.data?.data || createRes.data;
-          if (resData?.id) {
-            newBackendId = resData.id;
-          }
-          if (resData?.imageUrls && resData.imageUrls.length > 0) {
-            backendImageUrl = resData.imageUrls[0];
-          }
-          setApiNotice({ type: 'success', text: 'Tạo mới sản phẩm thành công vào cơ sở dữ liệu máy chủ!' });
-        } catch (apiErr) {
-          console.warn('API createProduct fallback:', apiErr.message);
-          setApiNotice({ type: 'info', text: 'Đã tạo sản phẩm thành công trong bảng điều khiển.' });
-        }
-
-        const newItem = {
-          id: newBackendId || Date.now(),
-          ...payload,
-          image: backendImageUrl || payload.image,
-          skuBadge: 'Mới Thêm',
-          brandSub: 'Chính Hãng',
-          category: payload.categoryName,
-          categorySub: 'Mới Tạo',
-          isDeleted: false
-        };
-        setProducts((prev) => [newItem, ...prev]);
+        await createProduct(payload);
       }
       setShowModal(false);
-    } catch (err) {
-      alert(`Lỗi: ${err.message}`);
+      setIsEditing(false);
+      setEditingId(null);
+      const savedAsEdit = isEditing;
+      setApiNotice({
+        type: 'success',
+        text: savedAsEdit ? 'Cập nhật sản phẩm thành công.' : 'Thêm sản phẩm thành công.',
+      });
+      await fetchProductsFromApi();
+    } catch (error) {
+      console.error('Không thể lưu sản phẩm:', error);
+      setApiNotice({
+        type: 'error',
+        text: error.response?.data?.message || error.response?.data?.error || error.message || 'Không thể lưu sản phẩm.',
+      });
     } finally {
       setSubmitting(false);
     }
@@ -598,7 +556,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
 
           {/* Menu Điều Hướng */}
           <nav className="space-y-1">
-            {menuItems.filter((item) => ['dashboard', 'products', 'categories'].includes(item.id)).map((item) => {
+            {menuItems.filter((item) => ['dashboard', 'products', 'categories', 'reviews'].includes(item.id)).map((item) => {
               const Icon = item.icon;
               const isActive = activeMenu === item.id;
               return (
@@ -1186,7 +1144,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
       {/* MODAL TẠO & CẬP NHẬT SẢN PHẨM */}
       {showModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-xl w-full p-6 space-y-4 shadow-2xl relative">
+          <div className="bg-white rounded-3xl border border-slate-200 max-w-xl w-full max-h-[92vh] overflow-y-auto p-6 space-y-4 shadow-2xl relative">
             <button
               onClick={() => setShowModal(false)}
               className="absolute top-5 right-5 text-slate-400 hover:text-slate-700"
@@ -1203,6 +1161,12 @@ export default function AdminProductManagementPage({ onNavigate }) {
               </h3>
             </div>
 
+            {apiNotice?.type === 'error' && (
+              <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                {apiNotice.text}
+              </div>
+            )}
+
             <form onSubmit={handleSaveProduct} className="space-y-4 text-xs">
               <div>
                 <label className="block text-slate-700 font-bold mb-1">Tên sản phẩm *</label>
@@ -1218,55 +1182,62 @@ export default function AdminProductManagementPage({ onNavigate }) {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">Thương hiệu *</label>
-                  <select
+                  <label className="block text-slate-700 font-bold mb-1">Thương hiệu</label>
+                  <input
+                    type="text"
                     value={formData.brand}
                     onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
+                    placeholder="Ví dụ: Nike, ApexPro, Puma..."
                     className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
-                  >
-                    <option value="ApexPro">ApexPro</option>
-                    <option value="Nike Performance">Nike Performance</option>
-                    <option value="AeroRace Lab">AeroRace Lab</option>
-                    <option value="Kinetic Elite">Kinetic Elite</option>
-                  </select>
+                  />
                 </div>
 
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">Danh mục *</label>
+                  <label className="block text-slate-700 font-bold mb-1">Danh mục con *</label>
                   <select
-                    value={formData.categoryName}
-                    onChange={(e) => setFormData({ ...formData, categoryName: e.target.value })}
+                    value={formData.subCategoryId}
+                    onChange={(e) => {
+                      const subCategoryId = e.target.value;
+                      const parent = categoriesList.find((category) =>
+                        (category.subCategories || []).some((subCategory) => String(subCategory.id) === subCategoryId)
+                      );
+                      setFormData({ ...formData, subCategoryId, categoryName: parent?.name || '' });
+                    }}
                     className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
                   >
+                    <option value="">-- Chọn danh mục con --</option>
                     {categoriesList.length > 0 ? (
-                      categoriesList.map((cat) => (
-                        <option key={cat.id} value={cat.name}>
-                          {cat.name}
-                        </option>
+                      categoriesList.map((category) => (
+                        <optgroup key={category.id} label={category.name}>
+                          {(category.subCategories || []).map((subCategory) => (
+                            <option key={subCategory.id} value={subCategory.id}>{subCategory.name}</option>
+                          ))}
+                        </optgroup>
                       ))
                     ) : (
-                      <>
-                        <option value="Giày thể thao">Giày thể thao</option>
-                        <option value="Quần áo thể thao">Quần áo thể thao</option>
-                        <option value="Thiết bị & Dụng cụ">Thiết bị & Dụng cụ</option>
-                        <option value="Dụng cụ phục hồi">Dụng cụ phục hồi</option>
-                        <option value="Phụ kiện">Phụ kiện</option>
-                      </>
+                      <option value="" disabled>Không có danh mục con</option>
                     )}
                   </select>
+                  <input
+                    type="text"
+                    value={formData.subCategoryId}
+                    onChange={(event) => setFormData({ ...formData, subCategoryId: event.target.value.trim(), categoryName: '' })}
+                    placeholder="Hoặc nhập mã UUID danh mục con"
+                    className="mt-1.5 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 focus:border-blue-500 focus:bg-white focus:outline-none"
+                  />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">Giá bán ($ USD) *</label>
+                  <label className="block text-slate-700 font-bold mb-1">Giá bán *</label>
                   <input
                     type="number"
                     step="0.01"
                     required
                     value={formData.price}
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                    placeholder="275.00"
+                    placeholder="1.990.000"
                     className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-900 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
                   />
                 </div>
@@ -1284,29 +1255,18 @@ export default function AdminProductManagementPage({ onNavigate }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 <div>
-                  <label className="block text-slate-700 font-bold mb-1">Trạng thái bán</label>
+                  <label className="block text-slate-700 font-bold mb-1">Trạng thái sản phẩm</label>
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
                     className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
                   >
-                    <option value="ACTIVE">Đang mở bán</option>
-                    <option value="INACTIVE">Tạm ngưng</option>
+                    <option value="ACTIVE">Đang kinh doanh</option>
+                    <option value="INACTIVE">Ngừng kinh doanh</option>
                     <option value="OUT_OF_STOCK">Hết hàng</option>
                   </select>
-                </div>
-
-                <div>
-                  <label className="block text-slate-700 font-bold mb-1">Kho lưu trữ</label>
-                  <input
-                    type="text"
-                    value={formData.warehouse}
-                    onChange={(e) => setFormData({ ...formData, warehouse: e.target.value })}
-                    placeholder="Kho Trung Tâm Hà Nội"
-                    className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
-                  />
                 </div>
               </div>
 
@@ -1322,14 +1282,21 @@ export default function AdminProductManagementPage({ onNavigate }) {
               </div>
 
               <div>
-                <label className="block text-slate-700 font-bold mb-1">Đường dẫn hình ảnh (URL)</label>
+                <label className="block text-slate-700 font-bold mb-1">
+                  Ảnh sản phẩm {isEditing ? '(chọn ảnh mới để thay ảnh hiện tại)' : '(bắt buộc, tối đa 6 ảnh)'}
+                </label>
                 <input
-                  type="text"
-                  value={formData.image}
-                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                  placeholder="https://images.unsplash.com/..."
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  multiple
+                  required={!isEditing}
+                  onChange={handleProductImagesChange}
                   className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
                 />
+                <p className="mt-1 text-[11px] text-slate-500">Chấp nhận PNG, JPEG, WEBP; tối đa 2 MB mỗi ảnh.</p>
+                {formData.images.length > 0 && (
+                  <p className="mt-1 text-xs text-emerald-700">Đã chọn: {formData.images.map((file) => file.name).join(', ')}</p>
+                )}
               </div>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">

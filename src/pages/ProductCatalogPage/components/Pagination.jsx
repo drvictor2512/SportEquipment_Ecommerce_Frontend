@@ -1,5 +1,3 @@
-import React from 'react';
-
 export default function Pagination({
     page = 0,
     totalPages = 1,
@@ -31,10 +29,10 @@ export default function Pagination({
     };
 
     return (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-gray-200 text-xs text-gray-600">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-gray-200 text-base text-gray-600">
             <div>
-                Showing <span className="font-bold text-gray-900">{startItem} - {endItem}</span> of{" "}
-                <span className="font-bold text-gray-900">{totalElements}</span> products
+                Đang hiển thị <span className="font-bold text-gray-900">{startItem} - {endItem}</span> /{" "}
+                <span className="font-bold text-gray-900">{totalElements}</span> sản phẩm
             </div>
             <div className="flex items-center gap-1 font-semibold">
                 <button
@@ -42,7 +40,7 @@ export default function Pagination({
                     onClick={() => onPageChange && onPageChange(page - 1)}
                     className="px-3 py-1.5 text-gray-600 hover:text-black disabled:text-gray-300 disabled:cursor-not-allowed cursor-pointer"
                 >
-                    &lt; Previous
+                    &lt; Trước
                 </button>
 
                 {getPageNumbers().map((pNum) => (
@@ -64,7 +62,7 @@ export default function Pagination({
                     onClick={() => onPageChange && onPageChange(page + 1)}
                     className="px-3 py-1.5 text-gray-700 hover:text-black disabled:text-gray-300 disabled:cursor-not-allowed cursor-pointer"
                 >
-                    Next &gt;
+                    Sau &gt;
                 </button>
             </div>
         </div>

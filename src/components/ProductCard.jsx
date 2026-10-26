@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getCategoryLabel, getSubCategoryLabel } from '../utils/categoryLabels';
 
-export default function ProductCard({ product, viewMode = 'grid' }) {
+export default function ProductCard({ product, viewMode = 'grid', catalogMode = false }) {
     const navigate = useNavigate();
     const [imgError, setImgError] = useState(false);
 
@@ -19,10 +20,18 @@ export default function ProductCard({ product, viewMode = 'grid' }) {
     const displayPrice =
         typeof product.price === 'number' ? product.price : parseFloat(product.price) || 0;
     const displayBrand = product.brand || 'Thể thao';
-    const displayCategory = product.categoryName || product.subCategoryName || product.category || '';
+    const displayCategory = product.subCategoryName
+        ? getSubCategoryLabel(product.subCategoryName, product.categoryName)
+        : product.categoryName
+            ? getCategoryLabel(product.categoryName)
+            : product.category
+                ? getCategoryLabel(product.category)
+                : '';
     const displayRating = product.rating || 4.8;
     const displayReviews = product.reviews ?? product.reviewCount ?? 0;
     const stockQty = product.stockQuantity ?? 0;
+    const secondaryTextSize = catalogMode ? 'text-sm' : 'text-xs';
+    const titleTextSize = catalogMode ? 'text-lg' : 'text-base';
 
     const formatPrice = (p) => {
         return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(p);
@@ -50,7 +59,7 @@ export default function ProductCard({ product, viewMode = 'grid' }) {
                     />
                     {isOutOfStock && (
                         <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                            <span className="text-white text-[10px] font-black bg-red-500 px-2 py-0.5 rounded">HẾT HÀNG</span>
+                            <span className={`${catalogMode ? 'text-sm' : 'text-xs'} text-white font-black bg-red-500 px-2 py-0.5 rounded`}>HẾT HÀNG</span>
                         </div>
                     )}
                 </div>
@@ -60,33 +69,33 @@ export default function ProductCard({ product, viewMode = 'grid' }) {
                     <div>
                         <div className="flex items-start justify-between gap-2">
                             <div>
-                                <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+                                <div className={`${secondaryTextSize} font-bold text-slate-400 uppercase tracking-wider mb-1`}>
                                     {displayBrand}{displayCategory ? ` · ${displayCategory}` : ''}
                                 </div>
-                                <h3 className="font-bold text-slate-900 text-sm leading-snug group-hover:text-blue-600 transition-colors line-clamp-2">
+                                <h3 className={`font-bold text-slate-900 ${titleTextSize} leading-snug group-hover:text-blue-600 transition-colors line-clamp-2`}>
                                     {displayTitle}
                                 </h3>
                             </div>
                             <div className="text-right shrink-0">
-                                <div className="text-blue-600 font-black text-lg">{formatPrice(displayPrice)}</div>
+                                <div className={`text-blue-600 font-black ${catalogMode ? 'text-2xl' : 'text-xl'}`}>{formatPrice(displayPrice)}</div>
                                 {!isOutOfStock && (
-                                    <div className="text-[10px] text-emerald-600 font-semibold">Còn {stockQty} sản phẩm</div>
+                                    <div className={`${secondaryTextSize} text-emerald-600 font-semibold`}>Còn {stockQty} sản phẩm</div>
                                 )}
                             </div>
                         </div>
                         {product.description && (
-                            <p className="text-slate-500 text-xs mt-2 line-clamp-2 leading-relaxed">
+                            <p className={`${catalogMode ? 'text-base' : 'text-sm'} text-slate-500 mt-2 line-clamp-2 leading-relaxed`}>
                                 {product.description}
                             </p>
                         )}
                     </div>
                     <div className="flex items-center justify-between mt-3">
-                        <div className="flex items-center gap-1 text-amber-400 text-xs">
+                        <div className="flex items-center gap-1 text-amber-400 text-sm">
                             {'★'.repeat(5)}
                             <span className="text-slate-500 ml-1">{displayRating}</span>
                             {displayReviews > 0 && <span className="text-slate-400">({displayReviews})</span>}
                         </div>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${isOutOfStock ? 'bg-red-50 text-red-500' : 'bg-emerald-50 text-emerald-600'}`}>
+                        <span className={`${secondaryTextSize} font-bold px-2 py-0.5 rounded-full ${isOutOfStock ? 'bg-red-50 text-red-500' : 'bg-emerald-50 text-emerald-600'}`}>
                             {isOutOfStock ? 'Hết hàng' : 'Còn hàng'}
                         </span>
                     </div>
@@ -110,7 +119,7 @@ export default function ProductCard({ product, viewMode = 'grid' }) {
                     className="w-full h-full object-cover group-hover:scale-108 transition-transform duration-400"
                 />
                 {/* Status badge */}
-                <span className={`absolute top-2.5 left-2.5 text-[10px] font-black px-2 py-0.5 rounded-full flex items-center gap-1 ${isOutOfStock ? 'bg-red-500 text-white' : 'bg-emerald-500 text-white'}`}>
+                <span className={`absolute top-2.5 left-2.5 ${catalogMode ? 'text-sm' : 'text-xs'} font-black px-2 py-0.5 rounded-full flex items-center gap-1 ${isOutOfStock ? 'bg-red-500 text-white' : 'bg-emerald-500 text-white'}`}>
                     <span className={`w-1.5 h-1.5 rounded-full bg-white/70`} />
                     {isOutOfStock ? 'Hết hàng' : 'Còn hàng'}
                 </span>
@@ -129,31 +138,31 @@ export default function ProductCard({ product, viewMode = 'grid' }) {
             {/* Content */}
             <div className="p-3 flex flex-col flex-1 gap-2">
                 <div>
-                    <div className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                    <div className={`${secondaryTextSize} font-bold text-slate-400 uppercase tracking-wider`}>
                         {displayBrand}{displayCategory ? ` · ${displayCategory}` : ''}
                     </div>
-                    <h3 className="font-bold text-slate-900 text-sm mt-0.5 line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors">
+                    <h3 className={`font-bold text-slate-900 ${titleTextSize} mt-0.5 line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors`}>
                         {displayTitle}
                     </h3>
                 </div>
 
-                <div className="flex items-center gap-1 text-amber-400 text-xs">
+                <div className="flex items-center gap-1 text-amber-400 text-sm">
                     {'★★★★★'.split('').map((s, i) => (
                         <span key={i}>{s}</span>
                     ))}
-                    <span className="text-slate-500 ml-1 text-[11px] font-medium">{displayRating}</span>
-                    {displayReviews > 0 && <span className="text-slate-400 text-[11px]">({displayReviews})</span>}
+                    <span className={`text-slate-500 ml-1 ${catalogMode ? 'text-sm' : 'text-xs'} font-medium`}>{displayRating}</span>
+                    {displayReviews > 0 && <span className={`text-slate-400 ${catalogMode ? 'text-sm' : 'text-xs'}`}>({displayReviews})</span>}
                 </div>
 
-                <div className="flex items-center justify-between mt-auto pt-2 border-t border-slate-50">
-                    <span className="text-blue-600 font-black text-base">
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-50 pt-2">
+                    <span className="whitespace-nowrap text-lg font-black text-blue-600">
                         {formatPrice(displayPrice)}
                     </span>
                     <button
                         type="button"
                         onClick={handleNavigate}
                         disabled={isOutOfStock}
-                        className={`text-[11px] font-bold px-3 py-1.5 rounded-xl transition-all ${isOutOfStock
+                        className={`shrink-0 whitespace-nowrap rounded-xl py-1.5 text-xs font-bold transition-all ${catalogMode ? 'px-2.5' : 'px-3'} ${isOutOfStock
                                 ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                                 : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/30 active:scale-95'
                             }`}

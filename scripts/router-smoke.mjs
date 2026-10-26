@@ -18,6 +18,13 @@ const errors = [];
 const seen = [];
 let role = 'USER';
 let refreshFails = false;
+const adminReviews = [
+  { id: 'review-1', productId: 'product-1', productName: 'Giày chạy bộ', rating: 5, comment: 'Rất tốt', status: 'VISIBLE', version: 3, createdAt: '2025-03-12T10:00:00Z', verifiedPurchase: true },
+  { id: 'review-2', productId: 'product-1', productName: 'Giày chạy bộ', rating: 4, comment: 'Thoải mái', status: 'VISIBLE', version: 1, createdAt: '2025-03-11T10:00:00Z' },
+  { id: 'review-3', productId: 'product-2', productName: 'Tạ tay', rating: 2, comment: 'Chưa phù hợp', status: 'HIDDEN', version: 2, createdAt: '2025-03-10T10:00:00Z' },
+  { id: 'review-4', productId: 'product-3', productName: 'Áo tập', rating: 3, comment: 'Đã xóa', status: 'HIDDEN', version: 1, deleted: true },
+];
+const productReviews = [];
 const user = () => ({ id: 'test-user', fullName: 'Tài khoản kiểm thử', email: 'test@example.com', role });
 const send = (method, params = {}) => new Promise((resolve, reject) => {
   const id = ++nextId;
@@ -41,7 +48,7 @@ const go = async (path) => { await evaluate('window.__previousDocument = true');
 const pathIs = (path) => until(() => evaluate(`location.pathname === ${JSON.stringify(path)} && !document.body.innerText.includes('Đang kiểm tra phiên')`), `path ${path}`);
 const clickText = (text, selector = 'button,a') => evaluate(`(() => { const el = [...document.querySelectorAll(${JSON.stringify(selector)})].find(el => el.textContent.replace(/\\s+/g, '') === ${JSON.stringify(text.replace(/\s+/g, ''))}); if (!el) throw new Error('Missing element: ' + ${JSON.stringify(text)}); el.click(); })()`);
 async function fill(selector, value) {
-  await evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) throw new Error('Missing input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) throw new Error('Missing input'); const prototype = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(prototype, 'value').set.call(el, ${JSON.stringify(value)}); el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
 }
 async function loginAs(nextRole) {
   role = nextRole;
@@ -84,6 +91,66 @@ try {
       } else if (path === '/api/categories') data = [{ id: 'cat-1', name: 'Chạy bộ', description: 'Giày chạy bộ', subCategories: [] }];
       else if (path.includes('/api/products/category/')) data = { content: [{ id: 'product-1', name: 'Giày chạy bộ', price: 500000, stockQuantity: 10, status: 'ACTIVE' }] };
       else if (path === '/api/admin/products') data = [];
+      else if (path === '/api/admin/reviews' && request.method === 'GET') {
+        const query = new URL(request.url).searchParams;
+        let list = adminReviews.filter((review) => query.get('includeDeleted') !== 'false' || !review.deleted);
+        if (query.has('status')) list = list.filter((review) => review.status === query.get('status'));
+        if (query.has('rating')) list = list.filter((review) => review.rating === Number(query.get('rating')));
+        const page = Number(query.get('page') || 0);
+        const size = Number(query.get('size') || 20);
+        data = { content: list.slice(page * size, page * size + size), totalElements: list.length, totalPages: Math.ceil(list.length / size), number: page, size };
+      } else if (/^\/api\/admin\/reviews\/[^/]+\/(hide|unhide)$/.test(path) && request.method === 'POST') {
+        const [, reviewId, action] = path.match(/^\/api\/admin\/reviews\/([^/]+)\/(hide|unhide)$/);
+        const requestBody = JSON.parse(request.postData || '{}');
+        const review = adminReviews.find((entry) => entry.id === reviewId);
+        assert(review);
+        assert(Number.isInteger(requestBody.version));
+        assert(requestBody.reason.trim());
+        review.status = action === 'hide' ? 'HIDDEN' : 'VISIBLE';
+        review.version += 1;
+        data = review;
+      }
+      else if (path === '/api/orders/order-1/products/product-1/review' && request.method === 'POST') {
+        const requestBody = JSON.parse(request.postData || '{}');
+        assert.equal(role, 'USER');
+        assert.equal(requestBody.schemaVersion, 1);
+        assert.equal(requestBody.rating, 5);
+        assert.match(requestBody.comment, /Giày rất tốt/);
+        productReviews.unshift({
+          id: 'saved-review-1',
+          rating: requestBody.rating,
+          comment: requestBody.comment,
+          verifiedPurchase: true,
+          createdAt: '2025-03-12T10:00:00Z',
+        });
+        data = productReviews[0];
+      }
+      else if (path === '/api/products/product-1/reviews/summary') {
+        const ratingCounts = Object.fromEntries([1, 2, 3, 4, 5].map((stars) => [
+          stars,
+          productReviews.filter((review) => review.rating === stars).length,
+        ]));
+        const count = productReviews.length;
+        data = {
+          count,
+          reviewCount: count,
+          averageRating: count ? productReviews.reduce((sum, review) => sum + review.rating, 0) / count : null,
+          ratingCounts,
+        };
+      }
+      else if (path === '/api/products/product-1/reviews') {
+        const query = new URL(request.url).searchParams;
+        const page = Number(query.get('page') || 0);
+        const size = Number(query.get('size') || 10);
+        data = {
+          content: productReviews.slice(page * size, page * size + size),
+          totalElements: productReviews.length,
+          totalPages: Math.ceil(productReviews.length / size),
+          number: page,
+          size,
+        };
+      }
+      else if (path === '/api/products/product-1') data = { id: 'product-1', name: 'Giày chạy bộ', price: 500000, stockQuantity: 10, status: 'ACTIVE', description: 'Giày chạy bộ thử nghiệm', imageUrls: [] };
       else if (path.startsWith('/api/products')) data = { content: [], totalElements: 0, totalPages: 0 };
       await send('Fetch.fulfillRequest', { requestId, responseCode: status, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(JSON.stringify({ data, message: status === 200 ? 'Thành công' : 'Phiên không hợp lệ' })).toString('base64') });
     }
@@ -97,6 +164,16 @@ try {
   await loginAs('USER');
   await until(() => evaluate('document.body.innerText.includes("Tài khoản kiểm thử")'), 'user header');
   assert.equal(await evaluate('!![...document.querySelectorAll("a")].find(a => a.pathname === "/admin")'), false);
+  await go('/product/product-1'); await pathIs('/product/product-1');
+  await until(() => evaluate('!!document.querySelector("#review-order-id")'), 'product review form');
+  await fill('#review-order-id', 'order-1');
+  await fill('input[placeholder^="Ví dụ:"]', 'Giày rất tốt');
+  await fill('textarea', 'Đệm êm và vừa chân.');
+  await clickText('Gửi đánh giá');
+  await until(() => evaluate('document.body.innerText.includes("Đánh giá đã được lưu thành công")'), 'review creation success');
+  await until(() => evaluate('document.body.innerText.includes("Dựa trên 1 đánh giá")'), 'review statistics refreshed');
+  assert(seen.some((entry) => entry.path === '/api/orders/order-1/products/product-1/review' && entry.method === 'POST'));
+  assert(await evaluate('document.body.innerText.includes("Giày rất tốt")'));
   await go('/admin/categories'); await pathIs('/forbidden');
   console.log('PASS user login returns home; user blocked from admin URL');
   await clickText('Đăng xuất'); await pathIs('/login');
@@ -104,9 +181,25 @@ try {
   await clickText('Sản Phẩm'); await pathIs('/admin/products');
   await clickText('Danh Mục'); await pathIs('/admin/categories');
   await clickText('Bảng Điều Khiển'); await pathIs('/admin');
+  await clickText('Kiểm Duyệt Đánh Giá'); await pathIs('/admin/reviews');
+  await until(() => evaluate('document.querySelectorAll(".review-card").length === 3'), 'admin reviews list');
+  assert(await evaluate('document.body.innerText.includes("Kiểm duyệt đánh giá khách hàng")'));
+  assert(await evaluate('document.body.innerText.includes("TỔNG ĐÁNH GIÁ")'));
+  await clickText('Ẩn đánh giá');
+  await fill('textarea#moderation-reason', 'Vi phạm quy định');
+  await clickText('Xác nhận');
+  await until(() => evaluate('document.body.innerText.includes("Đã ẩn 1 đánh giá")'), 'hide review success');
+  assert(seen.some((entry) => entry.path === '/api/admin/reviews/review-1/hide' && entry.method === 'POST' && JSON.parse(entry.body).version === 3 && JSON.parse(entry.body).reason === 'Vi phạm quy định'));
+  await evaluate('[...document.querySelectorAll(".review-tabs button")].find(button => button.textContent.trim().startsWith("Đã ẩn")).click()');
+  await until(() => evaluate('document.querySelectorAll(".review-card").length === 2'), 'hidden review filter');
+  await clickText('Hiện đánh giá');
+  await fill('textarea#moderation-reason', 'Đã xác minh lại');
+  await clickText('Xác nhận');
+  await until(() => evaluate('document.body.innerText.includes("Đã hiện 1 đánh giá")'), 'unhide review success');
+  assert(seen.some((entry) => entry.path === '/api/admin/reviews/review-1/unhide' && entry.method === 'POST' && JSON.parse(entry.body).version === 4 && JSON.parse(entry.body).reason === 'Đã xác minh lại'));
   await go('/admin/categories'); await pathIs('/admin/categories');
   assert(await evaluate('document.body.innerText.includes("Quản trị viên:")'));
-  console.log('PASS admin login, all three admin routes, session restored on reload');
+  console.log('PASS admin login, all admin routes including review moderation and filters, session restored on reload');
   await evaluate('localStorage.setItem("accessToken", "expired-test")');
   await go('/admin/categories'); await pathIs('/admin/categories');
   await until(() => evaluate('localStorage.getItem("accessToken") === "test-access-new"'), 'refresh token rotation');
