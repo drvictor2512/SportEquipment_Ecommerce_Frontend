@@ -60,7 +60,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 10;
+  const pageSize = 8;
 
   // Selected row checkboxes
   const [selectedRowIds, setSelectedRowIds] = useState([]);
@@ -333,6 +333,17 @@ export default function AdminProductManagementPage({ onNavigate }) {
     return true;
   });
 
+  // Phân trang (8 sản phẩm trên 1 trang)
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
+  const paginatedProducts = filteredProducts.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery, statusTab, selectedCategory, selectedBrand, includeDeleted]);
+
   // Thống kê nhanh
   const activeCount = products.filter((p) => p.status === 'ACTIVE' && !p.isDeleted).length;
   const outOfStockCount = products.filter((p) => (p.status === 'OUT_OF_STOCK' || p.stockQuantity === 0) && !p.isDeleted).length;
@@ -571,7 +582,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
     { id: 'reviews', label: 'Kiểm Duyệt Đánh Giá', icon: MessageSquareCheck },
     { id: 'audit', label: 'Nhật Ký Hệ Thống', icon: ShieldCheck },
     { id: 'cleanup', label: 'Dọn Dẹp Đa Phương Tiện', icon: Sparkles },
-    { id: 'access', label: 'Quyền Truy Cập', icon: Users },
+    { id: 'access', label: 'Quyền & Khóa Tài Khoản', icon: Users },
   ];
 
   return (
@@ -589,7 +600,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                 <span className="text-lg font-black tracking-tight text-slate-900 font-display">
                   ApexSport
                 </span>
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-blue-100 text-blue-700 tracking-wider">
+                <span className="px-2 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-700 tracking-wider">
                   BẢNG QUẢN TRỊ
                 </span>
               </div>
@@ -598,7 +609,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
 
           {/* Menu Điều Hướng */}
           <nav className="space-y-1">
-            {menuItems.filter((item) => ['dashboard', 'products', 'categories'].includes(item.id)).map((item) => {
+            {menuItems.filter((item) => ['dashboard', 'products', 'categories', 'coupons', 'access'].includes(item.id)).map((item) => {
               const Icon = item.icon;
               const isActive = activeMenu === item.id;
               return (
@@ -608,13 +619,13 @@ export default function AdminProductManagementPage({ onNavigate }) {
                     setActiveMenu(item.id);
                     if (onNavigate) onNavigate(item.id);
                   }}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                  className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                     isActive
                       ? 'bg-blue-600 text-white font-bold shadow-sm shadow-blue-600/30'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-500'}`} />
+                  <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-slate-500'}`} />
                   <span className="truncate">{item.label}</span>
                 </button>
               );
@@ -644,7 +655,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm kiếm sản phẩm, đơn hàng, nhật ký kiểm tra..."
-              className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-700 pl-9 pr-4 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition-all placeholder-slate-400"
+            className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-700 pl-10 pr-4 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition-all placeholder-slate-400"
             />
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           </div>
@@ -675,7 +686,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
               </div>
               <div>
                 <div className="text-xs font-bold text-slate-800 leading-tight">Quản Trị Viên Hệ Thống</div>
-                <div className="text-[10px] font-extrabold text-blue-600">QUẢN TRỊ VIÊN</div>
+                <div className="text-xs font-bold text-blue-600">QUẢN TRỊ VIÊN</div>
               </div>
             </div>
           </div>
@@ -712,9 +723,9 @@ export default function AdminProductManagementPage({ onNavigate }) {
           {/* Breadcrumb & Tiêu Đề */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div className="text-[11px] font-extrabold text-blue-600 tracking-wider uppercase mb-1 flex items-center gap-2">
+              <div className="text-sm font-bold uppercase tracking-wider text-blue-600 mb-1 flex items-center gap-2">
                 <span>KHO HÀNG & QUẢN LÝ SẢN PHẨM</span>
-                <span className="px-1.5 py-0.2 text-[10px] bg-slate-200/80 text-slate-700 rounded font-mono font-bold">
+                <span className="px-2 py-0.5 text-xs bg-slate-200/80 text-slate-700 rounded font-mono font-bold">
                   KẾT NỐI API
                 </span>
               </div>
@@ -732,17 +743,17 @@ export default function AdminProductManagementPage({ onNavigate }) {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => alert('Đã xuất danh sách sản phẩm dạng tệp CSV thành công!')}
-                className="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-2 shadow-sm transition-all"
+                className="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl flex items-center gap-2 shadow-sm transition-all"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-4 h-4" />
                 Xuất CSV
               </button>
 
               <button
                 onClick={handleOpenCreateModal}
-                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-sm shadow-blue-500/25 transition-all"
+                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl flex items-center gap-2 shadow-sm shadow-blue-500/25 transition-all"
               >
-                <Plus className="w-4 h-4 stroke-[2.5]" />
+                <Plus className="w-4.5 h-4.5 stroke-[2.5]" />
                 Thêm Sản Phẩm Mới
               </button>
             </div>
@@ -753,10 +764,10 @@ export default function AdminProductManagementPage({ onNavigate }) {
             {/* Card 1: SẢN PHẨM ĐANG BÁN */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
               <div>
-                <div className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
+                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
                   SẢN PHẨM ĐANG BÁN
                 </div>
-                <div className="text-3xl font-black text-slate-900 font-display tracking-tight mb-1">
+                <div className="text-2xl font-black text-slate-900 font-display tracking-tight mb-1">
                   {activeCount}
                 </div>
                 <div className="text-xs text-emerald-600 font-bold flex items-center gap-1">
@@ -771,10 +782,10 @@ export default function AdminProductManagementPage({ onNavigate }) {
             {/* Card 2: HẾT HÀNG TRONG KHO */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
               <div>
-                <div className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
+                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
                   HẾT HÀNG TRONG KHO
                 </div>
-                <div className="text-3xl font-black text-rose-600 font-display tracking-tight mb-1">
+                <div className="text-2xl font-black text-rose-600 font-display tracking-tight mb-1">
                   {outOfStockCount}
                 </div>
                 <div className="text-xs text-rose-500 font-semibold flex items-center gap-1">
@@ -790,10 +801,10 @@ export default function AdminProductManagementPage({ onNavigate }) {
             {/* Card 3: TẠM NGƯNG / BẢN NHÁP */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
               <div>
-                <div className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
+                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
                   TẠM NGƯNG / BẢN NHÁP
                 </div>
-                <div className="text-3xl font-black text-slate-900 font-display tracking-tight mb-1">
+                <div className="text-2xl font-black text-slate-900 font-display tracking-tight mb-1">
                   {inactiveCount}
                 </div>
                 <div className="text-xs text-slate-500 font-semibold flex items-center gap-1">
@@ -808,10 +819,10 @@ export default function AdminProductManagementPage({ onNavigate }) {
             {/* Card 4: TỔNG GIÁ TRỊ TỒN KHO */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
               <div>
-                <div className="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider mb-1">
+                <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">
                   TỔNG GIÁ TRỊ TỒN KHO
                 </div>
-                <div className="text-3xl font-black text-slate-900 font-display tracking-tight mb-1">
+                <div className="text-2xl font-black text-slate-900 font-display tracking-tight mb-1">
                   {totalValuation.toLocaleString('vi-VN')} đ
                 </div>
                 <div className="text-xs text-blue-600 font-bold flex items-center gap-1">
@@ -846,7 +857,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`text-[10px] px-1.5 py-0.2 rounded-md ${
+                      className={`text-xs px-1.5 py-0.5 rounded-md ${
                         statusTab === tab.id ? 'bg-slate-700 text-slate-200' : 'bg-slate-200 text-slate-600'
                       }`}
                     >
@@ -886,16 +897,16 @@ export default function AdminProductManagementPage({ onNavigate }) {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Tìm kiếm theo tên sản phẩm, mẫu mã hoặc mã SKU..."
-                  className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 pl-8 pr-3 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition-all placeholder-slate-400"
+                  className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-800 pl-9 pr-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition-all placeholder-slate-400"
                 />
-                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               </div>
 
               {/* Lọc Danh Mục */}
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="bg-slate-50 border border-slate-200 text-xs text-slate-700 px-3 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
+                className="bg-slate-50 border border-slate-200 text-sm text-slate-700 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
               >
                 <option value="ALL">Danh mục: Tất cả</option>
                 {categoriesList.length > 0 ? (
@@ -919,7 +930,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
               <select
                 value={selectedBrand}
                 onChange={(e) => setSelectedBrand(e.target.value)}
-                className="bg-slate-50 border border-slate-200 text-xs text-slate-700 px-3 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
+                className="bg-slate-50 border border-slate-200 text-sm text-slate-700 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
               >
                 <option value="ALL">Thương hiệu: Tất cả</option>
                 <option value="ApexPro">ApexPro</option>
@@ -932,7 +943,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
-                className="bg-slate-50 border border-slate-200 text-xs text-slate-700 px-3 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
+                className="bg-slate-50 border border-slate-200 text-sm text-slate-700 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
               >
                 <option value="newest">Sắp xếp: Mới nhất</option>
                 <option value="oldest">Sắp xếp: Cũ nhất</option>
@@ -946,7 +957,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
             <div className="overflow-x-auto pt-2">
               <table className="w-full text-left text-xs text-slate-600 border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">
+                  <tr className="border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
                     <th className="py-3 px-3 w-8">
                       <input
                         type="checkbox"
@@ -966,7 +977,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                 </thead>
 
                 <tbody className="divide-y divide-slate-100">
-                  {filteredProducts.map((item) => {
+                  {paginatedProducts.map((item) => {
                     const isSelected = selectedRowIds.includes(item.id);
                     return (
                       <tr
@@ -1001,7 +1012,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                           <div className="font-extrabold text-slate-900 text-sm leading-tight hover:text-blue-600 cursor-pointer">
                             {item.name}
                           </div>
-                          <div className="text-[11px] text-slate-400 mt-1 flex items-center gap-1.5 font-mono">
+                          <div className="text-xs text-slate-400 mt-1 flex items-center gap-1.5 font-mono">
                             <span>Mã: {item.sku}</span>
                             <span>•</span>
                             <span
@@ -1021,13 +1032,13 @@ export default function AdminProductManagementPage({ onNavigate }) {
                         {/* Thương hiệu */}
                         <td className="py-4 px-4">
                           <div className="font-bold text-slate-800">{item.brand}</div>
-                          <div className="text-[11px] text-slate-400">{item.brandSub}</div>
+                          <div className="text-xs text-slate-400">{item.brandSub}</div>
                         </td>
 
                         {/* Danh mục */}
                         <td className="py-4 px-4">
                           <div className="font-bold text-slate-800">{item.category}</div>
-                          <div className="text-[11px] text-slate-400">{item.categorySub}</div>
+                          <div className="text-xs text-slate-400">{item.categorySub}</div>
                         </td>
 
                         {/* Giá */}
@@ -1047,7 +1058,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                             {item.stockQuantity}
                           </div>
                           <div
-                            className={`text-[10px] font-semibold ${
+                            className={`text-xs font-semibold ${
                               item.stockQuantity === 0 ? 'text-rose-500' : 'text-slate-400'
                             }`}
                           >
@@ -1078,7 +1089,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                             ) : (
                               <button
                                 onClick={() => handleRestoreProduct(item.id)}
-                                className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200 text-[10px] font-bold flex items-center gap-1 hover:bg-emerald-100 transition-colors"
+                                className="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200 text-xs font-bold flex items-center gap-1 hover:bg-emerald-100 transition-colors"
                                 title="Khôi phục sản phẩm"
                               >
                                 <RotateCcw className="w-3 h-3" /> Khôi phục
@@ -1093,38 +1104,53 @@ export default function AdminProductManagementPage({ onNavigate }) {
               </table>
             </div>
 
-            {/* Phân Trang */}
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100 text-xs text-slate-500">
+            {/* Phân Trang (8 Sản Phẩm Trên 1 Trang) */}
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100 text-sm text-slate-500">
               <div className="flex items-center gap-2">
                 <span>
-                  Hiển thị <strong className="text-slate-800">1</strong> đến <strong className="text-slate-800">{filteredProducts.length}</strong> trong tổng số{' '}
-                  <strong className="text-slate-800">{filteredProducts.length}</strong> sản phẩm
+                  Hiển thị{' '}
+                  <strong className="text-slate-800">
+                    {filteredProducts.length > 0 ? (currentPage - 1) * pageSize + 1 : 0}
+                  </strong>{' '}
+                  đến{' '}
+                  <strong className="text-slate-800">
+                    {Math.min(currentPage * pageSize, filteredProducts.length)}
+                  </strong>{' '}
+                  trong tổng số <strong className="text-slate-800">{filteredProducts.length}</strong> sản phẩm
                 </span>
                 <span>•</span>
                 <span>Mỗi trang:</span>
-                <span className="px-2 py-0.5 rounded border border-slate-200 font-bold text-slate-800 bg-slate-50">
-                  10
+                <span className="px-2.5 py-0.5 rounded border border-slate-200 font-bold text-slate-800 bg-slate-50 text-sm">
+                  8
                 </span>
               </div>
 
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-1.5">
                 <button
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
-                  className="px-3 py-1 rounded-lg border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 disabled:opacity-40 transition-colors"
+                  className="px-3.5 py-1.5 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm"
                 >
                   &lt; Trước
                 </button>
-                <button className="w-7 h-7 rounded-lg bg-blue-600 text-white font-bold flex items-center justify-center shadow-sm">
-                  1
-                </button>
-                <button className="w-7 h-7 rounded-lg border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 flex items-center justify-center">
-                  2
-                </button>
-                <button className="w-7 h-7 rounded-lg border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50 flex items-center justify-center">
-                  3
-                </button>
-                <span className="px-1 text-slate-400">...</span>
-                <button className="px-3 py-1 rounded-lg border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition-colors">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNumber) => (
+                  <button
+                    key={pageNumber}
+                    onClick={() => setCurrentPage(pageNumber)}
+                    className={`w-8 h-8 rounded-xl font-bold flex items-center justify-center transition-all text-sm ${
+                      currentPage === pageNumber
+                        ? 'bg-blue-600 text-white shadow-sm'
+                        : 'border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50'
+                    }`}
+                  >
+                    {pageNumber}
+                  </button>
+                ))}
+                <button
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={currentPage === totalPages}
+                  className="px-3.5 py-1.5 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors text-sm"
+                >
                   Sau &gt;
                 </button>
               </div>
@@ -1138,8 +1164,8 @@ export default function AdminProductManagementPage({ onNavigate }) {
                 <Zap className="w-5 h-5 fill-emerald-500" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-slate-900 mb-0.5">Tự Động Xuất Kho 3PL</h4>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
+                <h4 className="text-sm font-bold text-slate-900 mb-0.5">Tự Động Xuất Kho 3PL</h4>
+                <p className="text-xs text-slate-500 leading-relaxed">
                   Kết nối trực tiếp tới kho vận đối tác qua Webhook. Đơn hàng tự động đồng bộ ngay sau khi thanh toán.
                 </p>
               </div>
@@ -1150,8 +1176,8 @@ export default function AdminProductManagementPage({ onNavigate }) {
                 <ShieldAlert className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-slate-900 mb-0.5">Lá Chắn Chống Gian Lận</h4>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
+                <h4 className="text-sm font-bold text-slate-900 mb-0.5">Lá Chắn Chống Gian Lận</h4>
+                <p className="text-xs text-slate-500 leading-relaxed">
                   0 giao dịch đáng ngờ trong 24 giờ qua. Tỷ lệ cảnh báo sai duy trì ổn định dưới 0.02%.
                 </p>
               </div>
@@ -1162,8 +1188,8 @@ export default function AdminProductManagementPage({ onNavigate }) {
                 <FileSpreadsheet className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-xs font-bold text-slate-900 mb-0.5">Hóa Đơn Điện Tử & Thuế</h4>
-                <p className="text-[11px] text-slate-500 leading-relaxed">
+                <h4 className="text-sm font-bold text-slate-900 mb-0.5">Hóa Đơn Điện Tử & Thuế</h4>
+                <p className="text-xs text-slate-500 leading-relaxed">
                   Hóa đơn GTGT tuân thủ theo tiêu chuẩn Thông tư 78. Đã đăng ký đồng bộ với hệ thống thuế.
                 </p>
               </div>
@@ -1171,7 +1197,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
           </div>
 
           {/* Chân Trang */}
-          <footer className="pt-6 border-t border-slate-200/80 text-[11px] text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <footer className="pt-6 border-t border-slate-200/80 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div>
               Hệ Thống Quản Trị ApexSport • Phiên bản 4.18.2 • <span className="text-emerald-600 font-bold">Hệ Thống Ổn Định #8921-a</span>
             </div>
@@ -1195,7 +1221,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
             </button>
 
             <div>
-              <span className="text-[10px] font-extrabold text-blue-600 uppercase tracking-widest">
+              <span className="text-xs font-extrabold text-blue-600 uppercase tracking-widest">
                 {isEditing ? 'CẬP NHẬT SẢN PHẨM' : 'TẠO MỚI SẢN PHẨM'}
               </span>
               <h3 className="text-lg font-black text-slate-900 font-display">
@@ -1203,7 +1229,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
               </h3>
             </div>
 
-            <form onSubmit={handleSaveProduct} className="space-y-4 text-xs">
+            <form onSubmit={handleSaveProduct} className="space-y-4 text-sm">
               <div>
                 <label className="block text-slate-700 font-bold mb-1">Tên sản phẩm *</label>
                 <input
@@ -1222,7 +1248,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                   <select
                     value={formData.brand}
                     onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
+                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
                   >
                     <option value="ApexPro">ApexPro</option>
                     <option value="Nike Performance">Nike Performance</option>
@@ -1236,7 +1262,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                   <select
                     value={formData.categoryName}
                     onChange={(e) => setFormData({ ...formData, categoryName: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
+                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
                   >
                     {categoriesList.length > 0 ? (
                       categoriesList.map((cat) => (
@@ -1267,7 +1293,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                     value={formData.price}
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
                     placeholder="275.00"
-                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-900 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
+                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-900 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
                   />
                 </div>
 
@@ -1279,7 +1305,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                     value={formData.stockQuantity}
                     onChange={(e) => setFormData({ ...formData, stockQuantity: e.target.value })}
                     placeholder="142"
-                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-900 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
+                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-900 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
                   />
                 </div>
               </div>
@@ -1290,7 +1316,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                   <select
                     value={formData.status}
                     onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
+                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
                   >
                     <option value="ACTIVE">Đang mở bán</option>
                     <option value="INACTIVE">Tạm ngưng</option>
@@ -1305,7 +1331,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                     value={formData.warehouse}
                     onChange={(e) => setFormData({ ...formData, warehouse: e.target.value })}
                     placeholder="Kho Trung Tâm Hà Nội"
-                    className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
+                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
                   />
                 </div>
               </div>
@@ -1317,7 +1343,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Thông số kỹ thuật, công nghệ nổi bật..."
-                  className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 p-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white resize-none"
+                  className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-800 p-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white resize-none"
                 />
               </div>
 
@@ -1328,7 +1354,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                   value={formData.image}
                   onChange={(e) => setFormData({ ...formData, image: e.target.value })}
                   placeholder="https://images.unsplash.com/..."
-                  className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
+                  className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
                 />
               </div>
 
@@ -1336,14 +1362,14 @@ export default function AdminProductManagementPage({ onNavigate }) {
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50"
+                  className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold hover:bg-slate-50 text-sm"
                 >
                   Hủy bỏ
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-md shadow-blue-500/20 disabled:opacity-50 flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-500/20 disabled:opacity-50 flex items-center gap-2"
                 >
                   {submitting && <RefreshCw className="w-3.5 h-3.5 animate-spin" />}
                   <span>{isEditing ? 'Lưu Thay Đổi' : 'Tạo Sản Phẩm'}</span>

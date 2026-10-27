@@ -45,7 +45,7 @@ export default function AdminDashboardPage({ onNavigate }) {
     { id: 'reviews', label: 'Kiểm Duyệt Đánh Giá', icon: MessageSquareCheck },
     { id: 'audit', label: 'Nhật Ký Hệ Thống', icon: ShieldCheck },
     { id: 'cleanup', label: 'Dọn Dẹp Đa Phương Tiện', icon: Sparkles },
-    { id: 'access', label: 'Quyền Truy Cập', icon: Users },
+    { id: 'access', label: 'Quyền & Khóa Tài Khoản', icon: Users },
   ];
 
   return (
@@ -63,7 +63,7 @@ export default function AdminDashboardPage({ onNavigate }) {
                 <span className="text-lg font-black tracking-tight text-slate-900 font-display">
                   ApexSport
                 </span>
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-blue-100 text-blue-700 tracking-wider">
+                <span className="px-2 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-700 tracking-wider">
                   BẢNG QUẢN TRỊ
                 </span>
               </div>
@@ -71,8 +71,8 @@ export default function AdminDashboardPage({ onNavigate }) {
           </div>
 
           {/* Menu Điều Hướng */}
-          <nav className="space-y-1">
-            {menuItems.filter((item) => ['dashboard', 'products', 'categories'].includes(item.id)).map((item) => {
+          <nav className="space-y-1.5">
+            {menuItems.filter((item) => ['dashboard', 'products', 'categories', 'coupons', 'access'].includes(item.id)).map((item) => {
               const Icon = item.icon;
               const isActive = activeMenu === item.id;
               return (
@@ -82,13 +82,13 @@ export default function AdminDashboardPage({ onNavigate }) {
                     setActiveMenu(item.id);
                     if (onNavigate) onNavigate(item.id);
                   }}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                  className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
                     isActive
                       ? 'bg-blue-600 text-white font-bold shadow-sm shadow-blue-600/30'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-500'}`} />
+                  <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-slate-500'}`} />
                   <span className="truncate">{item.label}</span>
                 </button>
               );
@@ -97,9 +97,9 @@ export default function AdminDashboardPage({ onNavigate }) {
 
           {/* Trạng Thái Máy Chủ */}
           <div className="mt-8">
-            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70 hover:bg-slate-100/60 transition-colors text-xs">
+            <div className="flex items-center justify-between px-4 py-3 rounded-xl bg-slate-50 border border-slate-200/70 hover:bg-slate-100/60 transition-colors text-sm">
               <div className="flex items-center gap-2.5 text-slate-700 font-semibold">
-                <Database className="w-4 h-4 text-blue-600" />
+                <Database className="w-4.5 h-4.5 text-blue-600" />
                 <span>Cụm Máy Chủ Trung Tâm</span>
               </div>
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50" />
@@ -117,32 +117,32 @@ export default function AdminDashboardPage({ onNavigate }) {
             <input
               type="text"
               placeholder="Tìm kiếm sản phẩm, đơn hàng, nhật ký hệ thống..."
-              className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-700 pl-9 pr-4 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition-all placeholder-slate-400"
+              className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-700 pl-10 pr-4 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition-all placeholder-slate-400"
             />
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4.5 h-4.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           </div>
 
           {/* Trạng Thái Hệ Thống & Người Dùng */}
           <div className="flex items-center gap-5">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-600">
+            <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-600">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
               Hệ Thống Hoạt Động Bình Thường
             </div>
 
             {/* Chuông Thông Báo */}
             <button className="relative p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors">
-              <Bell className="w-4 h-4" />
+              <Bell className="w-4.5 h-4.5" />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500" />
             </button>
 
             {/* Thông Tin Quản Trị Viên */}
             <div className="flex items-center gap-3 pl-3 border-l border-slate-200">
-              <div className="w-8 h-8 rounded-full bg-blue-100 border border-blue-200 flex items-center justify-center text-blue-700 font-bold text-xs">
+              <div className="w-9 h-9 rounded-full bg-blue-100 border border-blue-200 flex items-center justify-center text-blue-700 font-bold text-sm">
                 QT
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-800 leading-tight">Quản Trị Viên Hệ Thống</div>
-                <div className="text-[10px] font-extrabold text-blue-600">QUẢN TRỊ VIÊN</div>
+                <div className="text-sm font-bold text-slate-800 leading-tight">Quản Trị Viên Hệ Thống</div>
+                <div className="text-xs font-extrabold text-blue-600">QUẢN TRỊ VIÊN</div>
               </div>
             </div>
           </div>
@@ -153,7 +153,7 @@ export default function AdminDashboardPage({ onNavigate }) {
           {/* Tiêu Đề & Bộ Lọc Thời Gian */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div className="text-[11px] font-extrabold text-blue-600 tracking-wider uppercase flex items-center gap-2 mb-1">
+              <div className="text-xs font-bold text-blue-600 tracking-wider uppercase flex items-center gap-2 mb-1">
                 <span>ĐIỀU HÀNH HỆ THỐNG</span>
                 <span>•</span>
                 <span>DỮ LIỆU THỜI GIAN THỰC</span>
@@ -165,10 +165,10 @@ export default function AdminDashboardPage({ onNavigate }) {
 
             {/* Nút Bộ Lọc & Xuất Dữ Liệu */}
             <div className="flex items-center gap-3">
-              <div className="flex bg-white border border-slate-200 p-1 rounded-xl shadow-sm text-xs font-semibold text-slate-600">
+              <div className="flex bg-white border border-slate-200 p-1 rounded-xl shadow-sm text-sm font-semibold text-slate-600">
                 <button
                   onClick={() => setTimeFilter('7days')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
+                  className={`px-3.5 py-1.5 rounded-lg transition-all ${
                     timeFilter === '7days' ? 'bg-slate-100 font-bold text-slate-900' : 'hover:text-slate-900'
                   }`}
                 >
@@ -176,7 +176,7 @@ export default function AdminDashboardPage({ onNavigate }) {
                 </button>
                 <button
                   onClick={() => setTimeFilter('30days')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
+                  className={`px-3.5 py-1.5 rounded-lg transition-all ${
                     timeFilter === '30days' ? 'bg-slate-100 font-bold text-slate-900' : 'hover:text-slate-900'
                   }`}
                 >
@@ -184,7 +184,7 @@ export default function AdminDashboardPage({ onNavigate }) {
                 </button>
                 <button
                   onClick={() => setTimeFilter('thisMonth')}
-                  className={`px-3 py-1.5 rounded-lg transition-all ${
+                  className={`px-3.5 py-1.5 rounded-lg transition-all ${
                     timeFilter === 'thisMonth' ? 'bg-slate-100 font-bold text-slate-900' : 'hover:text-slate-900'
                   }`}
                 >
@@ -192,8 +192,8 @@ export default function AdminDashboardPage({ onNavigate }) {
                 </button>
               </div>
 
-              <button className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl flex items-center gap-2 shadow-sm shadow-blue-500/20 transition-colors">
-                <Download className="w-3.5 h-3.5" />
+              <button className="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl flex items-center gap-2 shadow-sm shadow-blue-500/20 transition-colors">
+                <Download className="w-4 h-4" />
                 Xuất Báo Cáo
               </button>
             </div>
@@ -204,16 +204,16 @@ export default function AdminDashboardPage({ onNavigate }) {
             {/* Card 1: SỐ ĐƠN HÀNG ĐÃ TẠO */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
               <div className="flex items-center justify-between text-slate-500 mb-3">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
                   SỐ ĐƠN HÀNG ĐÃ TẠO
                 </span>
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
-                  <FileText className="w-4 h-4" />
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
+                  <FileText className="w-4.5 h-4.5" />
                 </div>
               </div>
 
               <div>
-                <div className="text-3xl font-black text-slate-900 font-display tracking-tight mb-2">
+                <div className="text-2xl font-black text-slate-900 font-display tracking-tight mb-1.5">
                   1,482
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-emerald-600 font-bold">
@@ -227,16 +227,16 @@ export default function AdminDashboardPage({ onNavigate }) {
             {/* Card 2: DOANH THU */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
               <div className="flex items-center justify-between text-slate-500 mb-3">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
                   DOANH THU
                 </span>
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
-                  <DollarSign className="w-4 h-4" />
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
+                  <DollarSign className="w-4.5 h-4.5" />
                 </div>
               </div>
 
               <div>
-                <div className="text-3xl font-black text-slate-900 font-display tracking-tight mb-2">
+                <div className="text-2xl font-black text-slate-900 font-display tracking-tight mb-1.5">
                   $284,950.00
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-emerald-600 font-bold">
@@ -250,17 +250,17 @@ export default function AdminDashboardPage({ onNavigate }) {
             {/* Card 3: TỔNG SẢN PHẨM */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
               <div className="flex items-center justify-between text-slate-500 mb-3">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
                   TỔNG SẢN PHẨM
                 </span>
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
-                  <Box className="w-4 h-4" />
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
+                  <Box className="w-4.5 h-4.5" />
                 </div>
               </div>
 
               <div>
-                <div className="flex items-baseline gap-1.5 mb-2">
-                  <span className="text-3xl font-black text-slate-900 font-display tracking-tight">
+                <div className="flex items-baseline gap-1.5 mb-1.5">
+                  <span className="text-2xl font-black text-slate-900 font-display tracking-tight">
                     3,890
                   </span>
                   <span className="text-xs font-semibold text-slate-400">sản phẩm</span>
@@ -274,16 +274,16 @@ export default function AdminDashboardPage({ onNavigate }) {
             {/* Card 4: DOANH THU THUẦN SẢN PHẨM */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
               <div className="flex items-center justify-between text-slate-500 mb-3">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
                   DOANH THU THUẦN SẢN PHẨM
                 </span>
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
-                  <Wallet className="w-4 h-4" />
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
+                  <Wallet className="w-4.5 h-4.5" />
                 </div>
               </div>
 
               <div>
-                <div className="text-3xl font-black text-slate-900 font-display tracking-tight mb-2">
+                <div className="text-2xl font-black text-slate-900 font-display tracking-tight mb-1.5">
                   $266,530.00
                 </div>
                 <div className="text-xs text-slate-500 font-medium">
@@ -338,34 +338,34 @@ export default function AdminDashboardPage({ onNavigate }) {
 
               {/* 3 Chỉ Số Phụ Dưới Biểu Đồ */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
-                  <div className="text-[10px] font-extrabold uppercase text-slate-400">
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     KHỐI LƯỢNG NGÀY CAO NHẤT
                   </div>
-                  <div className="text-base font-black text-slate-900 font-display mt-0.5">
+                  <div className="text-lg font-black text-slate-900 font-display mt-0.5">
                     $54,820.00
                   </div>
-                  <div className="text-[11px] text-slate-500">Thứ Sáu 14 • 285 đơn</div>
+                  <div className="text-xs text-slate-500 mt-0.5">Thứ Sáu 14 • 285 đơn</div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
-                  <div className="text-[10px] font-extrabold uppercase text-slate-400">
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     TỶ LỆ CHUYỂN ĐỔI
                   </div>
-                  <div className="text-base font-black text-slate-900 font-display mt-0.5">
+                  <div className="text-lg font-black text-slate-900 font-display mt-0.5">
                     3.82%
                   </div>
-                  <div className="text-[11px] text-emerald-600 font-bold">+0.4% so với trung bình</div>
+                  <div className="text-xs text-emerald-600 font-bold mt-0.5">+0.4% so với trung bình</div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/60">
-                  <div className="text-[10px] font-extrabold uppercase text-slate-400">
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/60">
+                  <div className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     THỜI GIAN XỬ LÝ XUẤT KHO
                   </div>
-                  <div className="text-base font-black text-slate-900 font-display mt-0.5">
+                  <div className="text-lg font-black text-slate-900 font-display mt-0.5">
                     4.6 giờ
                   </div>
-                  <div className="text-[11px] text-slate-500">Năng suất đóng gói kho</div>
+                  <div className="text-xs text-slate-500 mt-0.5">Năng suất đóng gói kho</div>
                 </div>
               </div>
             </div>
@@ -401,13 +401,13 @@ export default function AdminDashboardPage({ onNavigate }) {
                     <div className="flex items-center gap-2.5">
                       <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                       <div>
-                        <div className="font-bold text-slate-800">HOÀN THÀNH</div>
-                        <div className="text-[11px] text-slate-400">Đã giao & đối soát thành công</div>
+                        <div className="font-bold text-slate-800 text-sm">HOÀN THÀNH</div>
+                        <div className="text-xs text-slate-500">Đã giao & đối soát thành công</div>
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="font-black text-slate-900 text-sm">1,195</div>
-                      <div className="text-[11px] font-bold text-emerald-600">80.6%</div>
+                      <div className="text-xs font-bold text-emerald-600">80.6%</div>
                     </div>
                   </div>
 
@@ -416,13 +416,13 @@ export default function AdminDashboardPage({ onNavigate }) {
                     <div className="flex items-center gap-2.5">
                       <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
                       <div>
-                        <div className="font-bold text-slate-800">ĐÃ XÁC NHẬN</div>
-                        <div className="text-[11px] text-slate-400">Đã thanh toán & giữ hàng trong kho</div>
+                        <div className="font-bold text-slate-800 text-sm">ĐÃ XÁC NHẬN</div>
+                        <div className="text-xs text-slate-500">Đã thanh toán & giữ hàng trong kho</div>
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="font-black text-slate-900 text-sm">142</div>
-                      <div className="text-[11px] font-bold text-blue-600">9.6%</div>
+                      <div className="text-xs font-bold text-blue-600">9.6%</div>
                     </div>
                   </div>
 
@@ -431,13 +431,13 @@ export default function AdminDashboardPage({ onNavigate }) {
                     <div className="flex items-center gap-2.5">
                       <span className="w-2.5 h-2.5 rounded-full bg-slate-400" />
                       <div>
-                        <div className="font-bold text-slate-800">ĐANG VẬN CHUYỂN</div>
-                        <div className="text-[11px] text-slate-400">Đơn vị vận chuyển đang phát hàng</div>
+                        <div className="font-bold text-slate-800 text-sm">ĐANG VẬN CHUYỂN</div>
+                        <div className="text-xs text-slate-500">Đơn vị vận chuyển đang phát hàng</div>
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="font-black text-slate-900 text-sm">89</div>
-                      <div className="text-[11px] font-bold text-slate-500">6.0%</div>
+                      <div className="text-xs font-bold text-slate-500">6.0%</div>
                     </div>
                   </div>
 
@@ -446,13 +446,13 @@ export default function AdminDashboardPage({ onNavigate }) {
                     <div className="flex items-center gap-2.5">
                       <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
                       <div>
-                        <div className="font-bold text-slate-800">ĐÃ HỦY</div>
-                        <div className="text-[11px] text-slate-400">Khách hủy hoặc đơn gian lận</div>
+                        <div className="font-bold text-slate-800 text-sm">ĐÃ HỦY</div>
+                        <div className="text-xs text-slate-500">Khách hủy hoặc đơn gian lận</div>
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="font-black text-slate-900 text-sm">32</div>
-                      <div className="text-[11px] font-bold text-rose-500">2.2%</div>
+                      <div className="text-xs font-bold text-rose-500">2.2%</div>
                     </div>
                   </div>
 
@@ -461,13 +461,13 @@ export default function AdminDashboardPage({ onNavigate }) {
                     <div className="flex items-center gap-2.5">
                       <span className="w-2.5 h-2.5 rounded-full bg-sky-300" />
                       <div>
-                        <div className="font-bold text-slate-800">CHỜ XỬ LÝ</div>
-                        <div className="text-[11px] text-slate-400">Đang chờ xác thực từ cổng thanh toán</div>
+                        <div className="font-bold text-slate-800 text-sm">CHỜ XỬ LÝ</div>
+                        <div className="text-xs text-slate-500">Đang chờ xác thực từ cổng thanh toán</div>
                       </div>
                     </div>
                     <div className="text-right">
                       <div className="font-black text-slate-900 text-sm">24</div>
-                      <div className="text-[11px] font-bold text-slate-400">1.6%</div>
+                      <div className="text-xs font-bold text-slate-400">1.6%</div>
                     </div>
                   </div>
                 </div>
@@ -486,15 +486,15 @@ export default function AdminDashboardPage({ onNavigate }) {
             <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between text-slate-500 mb-2">
-                  <span className="text-[10px] font-extrabold uppercase text-slate-500">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     MỤC TIÊU VẬN CHUYỂN
                   </span>
-                  <Truck className="w-4 h-4 text-blue-600" />
+                  <Truck className="w-4.5 h-4.5 text-blue-600" />
                 </div>
                 <div className="text-2xl font-black text-slate-900 font-display">
                   98.4% Đạt Chuẩn
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-sm text-slate-500 mt-1">
                   Đơn hàng được xuất kho trong khung giờ cam kết tiêu chuẩn 6 tiếng.
                 </p>
               </div>
@@ -506,15 +506,15 @@ export default function AdminDashboardPage({ onNavigate }) {
             <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between text-slate-500 mb-2">
-                  <span className="text-[10px] font-extrabold uppercase text-slate-500">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     HIỆU QUẢ KHUYẾN MÃI
                   </span>
-                  <Award className="w-4 h-4 text-emerald-600" />
+                  <Award className="w-4.5 h-4.5 text-emerald-600" />
                 </div>
                 <div className="text-2xl font-black text-slate-900 font-display">
                   1 : 14.47 Doanh Thu
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-sm text-slate-500 mt-1">
                   Mỗi $1.00 chi phí phiếu giảm giá tạo ra $14.47 doanh thu thực tế.
                 </p>
               </div>
@@ -527,15 +527,15 @@ export default function AdminDashboardPage({ onNavigate }) {
             <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between text-slate-500 mb-2">
-                  <span className="text-[10px] font-extrabold uppercase text-slate-500">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
                     CHI PHÍ VẬN CHUYỂN TRỢ GIÁ
                   </span>
-                  <CircleDollarSign className="w-4 h-4 text-purple-600" />
+                  <CircleDollarSign className="w-4.5 h-4.5 text-purple-600" />
                 </div>
                 <div className="text-2xl font-black text-slate-900 font-display">
                   $2.86 / Đơn Vị
                 </div>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-sm text-slate-500 mt-1">
                   Chi phí vận chuyển trung bình phân bổ trên mọi tuyến đường giao hàng.
                 </p>
               </div>
@@ -547,7 +547,7 @@ export default function AdminDashboardPage({ onNavigate }) {
           </div>
 
           {/* Chân Trang */}
-          <footer className="pt-6 border-t border-slate-200/80 text-[11px] text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <footer className="pt-6 border-t border-slate-200/80 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-3">
             <div>
               Hệ Thống Quản Trị ApexSport • Phiên bản 4.18.2 • <span className="text-emerald-600 font-bold">Hệ Thống Ổn Định #8921-a</span>
             </div>
