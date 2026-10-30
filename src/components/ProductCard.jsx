@@ -7,7 +7,7 @@ import { useAuth } from '../auth/useAuth';
 
 import { CheckCircle } from 'lucide-react';
 
-export default function ProductCard({ product, viewMode = 'grid' }) {
+export default function ProductCard({ product, viewMode = 'grid', catalogMode = false }) {
     const navigate = useNavigate();
     const [imgError, setImgError] = useState(false);
     const { user } = useAuth();
@@ -27,10 +27,18 @@ export default function ProductCard({ product, viewMode = 'grid' }) {
     const displayPrice =
         typeof product.price === 'number' ? product.price : parseFloat(product.price) || 0;
     const displayBrand = product.brand || 'Thể thao';
-    const displayCategory = product.categoryName || product.subCategoryName || product.category || '';
+    const displayCategory = product.subCategoryName
+        ? getSubCategoryLabel(product.subCategoryName, product.categoryName)
+        : product.categoryName
+            ? getCategoryLabel(product.categoryName)
+            : product.category
+                ? getCategoryLabel(product.category)
+                : '';
     const displayRating = product.rating || 4.8;
     const displayReviews = product.reviews ?? product.reviewCount ?? 0;
     const stockQty = product.stockQuantity ?? 0;
+    const secondaryTextSize = catalogMode ? 'text-sm' : 'text-xs';
+    const titleTextSize = catalogMode ? 'text-lg' : 'text-base';
 
     const formatPrice = (p) => {
         return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(p);
@@ -69,7 +77,7 @@ export default function ProductCard({ product, viewMode = 'grid' }) {
         return (
             <div className="fixed inset-0 z-[9999] flex items-center justify-center
                     bg-black/40 backdrop-blur-sm p-4">
-                    <div className="w-full max-w-sm rounded-2xl bg-white p-6
+                <div className="w-full max-w-sm rounded-2xl bg-white p-6
                                     shadow-xl animate-in fade-in zoom-in duration-200">
 
                     {/* Icon thành công */}
@@ -136,20 +144,20 @@ export default function ProductCard({ product, viewMode = 'grid' }) {
                                 </h3>
                             </div>
                             <div className="text-right shrink-0">
-                                <div className="text-blue-600 font-black text-lg">{formatPrice(displayPrice)}</div>
+                                <div className={`text-blue-600 font-black ${catalogMode ? 'text-2xl' : 'text-xl'}`}>{formatPrice(displayPrice)}</div>
                                 {!isOutOfStock && (
                                     <div className="text-[13px] text-emerald-600 font-semibold">Còn {stockQty} sản phẩm</div>
                                 )}
                             </div>
                         </div>
                         {product.description && (
-                            <p className="text-slate-500 text-xs mt-2 line-clamp-2 leading-relaxed">
+                            <p className={`${catalogMode ? 'text-base' : 'text-sm'} text-slate-500 mt-2 line-clamp-2 leading-relaxed`}>
                                 {product.description}
                             </p>
                         )}
                     </div>
                     <div className="flex items-center justify-between mt-3">
-                        <div className="flex items-center gap-1 text-amber-400 text-xs">
+                        <div className="flex items-center gap-1 text-amber-400 text-sm">
                             {'★'.repeat(5)}
                             <span className="text-slate-500 ml-1">{displayRating}</span>
                             {displayReviews > 0 && <span className="text-slate-400">({displayReviews})</span>}
@@ -158,11 +166,10 @@ export default function ProductCard({ product, viewMode = 'grid' }) {
                             type="button"
                             onClick={handleAddToCart}
                             disabled={isOutOfStock}
-                            className={`text-[13px] font-bold px-3 py-1.5 rounded-xl transition-all ${
-                                isOutOfStock
+                            className={`text-[13px] font-bold px-3 py-1.5 rounded-xl transition-all ${isOutOfStock
                                     ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                                     : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/30 active:scale-95'
-                            }`}
+                                }`}
                         >
                             {isOutOfStock ? 'Hết hàng' : 'Thêm vào giỏ'}
                         </button>
@@ -206,33 +213,33 @@ export default function ProductCard({ product, viewMode = 'grid' }) {
             {/* Content */}
             <div className="p-3 flex flex-col flex-1 gap-2">
                 <div>
-                    <div className="text-[13px] font-bold text-slate-400 uppercase tracking-wider">
+                    <div className={`${secondaryTextSize} font-bold text-slate-400 uppercase tracking-wider`}>
                         {displayBrand}{displayCategory ? ` · ${displayCategory}` : ''}
                     </div>
-                    <h3 className="font-bold text-slate-900 text-lg mt-0.5 line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors">
+                    <h3 className={`font-bold text-slate-900 ${titleTextSize} mt-0.5 line-clamp-2 leading-snug group-hover:text-blue-600 transition-colors`}>
                         {displayTitle}
                     </h3>
                 </div>
 
-                <div className="flex items-center gap-1 text-amber-400 text-lg">
+                <div className="flex items-center gap-1 text-amber-400 text-sm">
                     {'★★★★★'.split('').map((s, i) => (
                         <span key={i}>{s}</span>
                     ))}
-                    <span className="text-slate-500 ml-1 text-[18px] font-medium">{displayRating}</span>
-                    {displayReviews > 0 && <span className="text-slate-400 text-[16px]">({displayReviews})</span>}
+                    <span className={`text-slate-500 ml-1 ${catalogMode ? 'text-sm' : 'text-xs'} font-medium`}>{displayRating}</span>
+                    {displayReviews > 0 && <span className={`text-slate-400 ${catalogMode ? 'text-sm' : 'text-xs'}`}>({displayReviews})</span>}
                 </div>
 
-                <div className="flex items-center justify-between mt-auto pt-2 border-t border-slate-50">
-                    <span className="text-blue-600 font-black text-base">
+                <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-50 pt-2">
+                    <span className="whitespace-nowrap text-lg font-black text-blue-600">
                         {formatPrice(displayPrice)}
                     </span>
                     <button
                         type="button"
                         onClick={handleAddToCart}
                         disabled={isOutOfStock}
-                        className={`text-[16px] font-bold px-3 py-1.5 rounded-xl transition-all ${isOutOfStock
-                                ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                                : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/30 active:scale-95'
+                        className={`shrink-0 whitespace-nowrap rounded-xl py-1.5 text-xs font-bold transition-all ${catalogMode ? 'px-2.5' : 'px-3'} ${isOutOfStock
+                            ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                            : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/30 active:scale-95'
                             }`}
                     >
                         {isOutOfStock ? 'Hết hàng' : 'Thêm vào giỏ'}

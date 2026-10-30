@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback } from 'react';
 import { useParams, Link, useLocation } from 'react-router-dom';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
@@ -9,11 +9,13 @@ import ReviewSummary from './components/ReviewSummary';
 import ReviewList from './components/ReviewList';
 import { getProductById } from '../../api/productApi';
 import { getCategories } from '../../api/categoryApi';
-import { getProductReviews, getProductReviewSummary } from '../../api/reviewApi';
+import { createProductReview, getProductReviews, getProductReviewSummary } from '../../api/reviewApi';
 import { getCategoryLabel, getSubCategoryLabel } from '../../utils/categoryLabels';
+import { useAuth } from '../../auth/useAuth';
 
 export default function ProductDetailPage() {
     const { id } = useParams();
+    const { user } = useAuth();
     const location = useLocation();
     // Read the product passed from the catalog to render immediately.
     const stateProduct = location.state?.product || null;
@@ -21,10 +23,56 @@ export default function ProductDetailPage() {
     const [product, setProduct] = useState(stateProduct);
     const [loading, setLoading] = useState(!stateProduct);
     const [error, setError] = useState(null);
-    const [customReviews, setCustomReviews] = useState([]);
     const [serverReviews, setServerReviews] = useState([]);
     const [reviewSummary, setReviewSummary] = useState(null);
+    const [reviewLoading, setReviewLoading] = useState(true);
+    const [reviewError, setReviewError] = useState('');
+    const [reviewPage, setReviewPage] = useState(0);
+    const [reviewPageInfo, setReviewPageInfo] = useState({ totalElements: 0, totalPages: 0 });
     const [categories, setCategories] = useState([]);
+
+    const loadReviewData = useCallback(async () => {
+        if (!id) return;
+        setReviewLoading(true);
+        const [listResult, summaryResult] = await Promise.allSettled([
+            getProductReviews(id, { page: reviewPage, size: 10 }),
+            getProductReviewSummary(id),
+        ]);
+
+        const errors = [];
+        if (listResult.status === 'fulfilled') {
+            const payload = listResult.value.data?.data ?? listResult.value.data;
+            const list = Array.isArray(payload) ? payload : payload?.content;
+            if (Array.isArray(list)) {
+                setServerReviews(list);
+                setReviewPageInfo({
+                    totalElements: Number(payload.totalElements ?? list.length),
+                    totalPages: Number(payload.totalPages ?? (list.length ? 1 : 0)),
+                });
+            } else {
+                errors.push('Danh sách đánh giá từ máy chủ không đúng định dạng.');
+            }
+        } else {
+            errors.push(listResult.reason.response?.data?.message || listResult.reason.message || 'Không thể tải danh sách đánh giá.');
+            setServerReviews([]);
+            setReviewPageInfo({ totalElements: 0, totalPages: 0 });
+        }
+
+        if (summaryResult.status === 'fulfilled') {
+            const summary = summaryResult.value.data?.data ?? summaryResult.value.data;
+            if (summary && typeof summary === 'object') setReviewSummary(summary);
+            else errors.push('Thống kê đánh giá từ máy chủ không đúng định dạng.');
+        } else {
+            errors.push(summaryResult.reason.response?.data?.message || summaryResult.reason.message || 'Không thể tải thống kê đánh giá.');
+            setReviewSummary(null);
+        }
+        setReviewError(errors.join(' '));
+        setReviewLoading(false);
+    }, [id, reviewPage]);
+
+    useLayoutEffect(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }, [id]);
 
     useEffect(() => {
         getCategories()
@@ -53,31 +101,24 @@ export default function ProductDetailPage() {
                 console.warn(`Could not load product with id ${id}:`, err);
                 // Keep the catalog product visible if the detail request fails.
                 if (!stateProduct || String(stateProduct.id) !== String(id)) {
-                    setError("Unable to connect to the backend. Showing the available product data.");
+                    setError('Không thể kết nối đến hệ thống. Đang hiển thị thông tin sản phẩm hiện có.');
                 }
             })
             .finally(() => {
                 setLoading(false);
             });
 
-        // Load reviews and summary.
-        getProductReviews(id)
-            .then((res) => {
-                const list = res.data?.data?.content || res.data?.content || [];
-                setServerReviews(Array.isArray(list) ? list : []);
-            })
-            .catch(() => {});
-
-        getProductReviewSummary(id)
-            .then((res) => {
-                const summary = res.data?.data;
-                if (summary) setReviewSummary(summary);
-            })
-            .catch(() => {});
     }, [id, stateProduct]);
 
-    const handleNewReview = (review) => {
-        setCustomReviews((prev) => [review, ...prev]);
+    useEffect(() => {
+        const timer = window.setTimeout(loadReviewData, 0);
+        return () => window.clearTimeout(timer);
+    }, [loadReviewData]);
+
+    const handleNewReview = async ({ orderId, productId, rating, comment, schemaVersion }) => {
+        await createProductReview(orderId, productId, { rating, comment, schemaVersion });
+        setReviewPage(0);
+        if (reviewPage === 0) await loadReviewData();
     };
     const productCategory = categories.find((category) =>
         (category.subCategories || []).some((subCategory) => String(subCategory.id) === String(product?.subCategoryId))
@@ -88,12 +129,12 @@ export default function ProductDetailPage() {
 
     return (
         <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased">
-            <Header categories={categories} />
+            <Header />
 
             {/* Breadcrumb Section */}
             <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-5 pb-2 w-full">
                 <nav className="flex items-center gap-2 text-xs font-medium text-slate-400">
-                    <Link to="/catalog" className="hover:text-blue-600 transition-colors">Home</Link>
+                    <Link to="/catalog" className="hover:text-blue-600 transition-colors">Trang chủ</Link>
                     <span>›</span>
                     {productCategory ? (
                         <>
@@ -108,11 +149,11 @@ export default function ProductDetailPage() {
                             )}
                         </>
                     ) : (
-                        <Link to="/catalog" className="hover:text-blue-600 transition-colors">Products</Link>
+                        <Link to="/catalog" className="hover:text-blue-600 transition-colors">Sản phẩm</Link>
                     )}
                     <span>›</span>
                     <span className="text-slate-700 font-semibold truncate">
-                        {product?.name || 'Product Details'}
+                        {product?.name || 'Chi tiết sản phẩm'}
                     </span>
                 </nav>
             </div>
@@ -121,7 +162,7 @@ export default function ProductDetailPage() {
             <main className="max-w-[1400px] mx-auto px-4 sm:px-6 pb-16 flex-1 w-full space-y-10">
                 {loading && (
                     <div role="status" className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-xs font-medium text-blue-700">
-                        Loading product details...
+                        Đang tải thông tin sản phẩm...
                     </div>
                 )}
                 {error && (
@@ -134,29 +175,41 @@ export default function ProductDetailPage() {
                 <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                     {/* Left: Gallery & Technical Specs */}
                     <div className="lg:col-span-7">
-                        <ProductGallery product={product} />
+                        <ProductGallery
+                            key={product?.imageUrls?.join('|') || String(product?.id || 'fallback')}
+                            product={product}
+                        />
                     </div>
 
                     {/* Right: Buy Box & Product Info */}
                     <div className="lg:col-span-5">
-                        <ProductInfo product={product} />
+                        <ProductInfo
+                            product={product}
+                            reviewSummary={reviewSummary}
+                            reviewLoading={reviewLoading}
+                            categoryLabel={productSubCategory
+                                ? getSubCategoryLabel(productSubCategory.name, productCategory?.name)
+                                : productCategory
+                                    ? getCategoryLabel(productCategory.name)
+                                    : ''}
+                        />
                     </div>
                 </section>
 
-                {/* Write a Field Review Form */}
+                {/* Biểu mẫu đánh giá sản phẩm */}
                 <section id="write-review">
-                    <ReviewForm onReviewSubmitted={handleNewReview} />
+                    <ReviewForm productId={id} onReviewSubmitted={handleNewReview} authenticated={user?.role === 'USER'} isAdmin={user?.role === 'ADMIN'} />
                 </section>
 
-                {/* Athlete Field Reports / Reviews Section */}
+                {/* Phần đánh giá sản phẩm */}
                 <section id="reviews" className="space-y-6 pt-4">
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                         <div>
                             <span className="text-[11px] font-black uppercase tracking-wider text-blue-600 block">
-                                ATHLETE FIELD REPORTS
+                                ĐÁNH GIÁ TỪ KHÁCH HÀNG
                             </span>
                             <h2 className="text-3xl font-black text-slate-900 tracking-tight mt-1">
-                                Customer Reviews
+                                Đánh giá sản phẩm
                             </h2>
                         </div>
 
@@ -167,7 +220,7 @@ export default function ProductDetailPage() {
                             <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                             </svg>
-                            <span>Write a Review</span>
+                            <span>Viết đánh giá</span>
                         </a>
                     </div>
 
@@ -175,12 +228,20 @@ export default function ProductDetailPage() {
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                         {/* Rating Summary Breakdown (Left) */}
                         <div className="lg:col-span-4">
-                            <ReviewSummary summary={reviewSummary} />
+                            <ReviewSummary summary={reviewSummary} loading={reviewLoading} error={reviewError} />
                         </div>
 
                         {/* Reviews List (Right) */}
                         <div className="lg:col-span-8">
-                            <ReviewList customReviews={customReviews} serverReviews={serverReviews} />
+                            <ReviewList
+                                serverReviews={serverReviews}
+                                loading={reviewLoading}
+                                error={reviewError}
+                                page={reviewPage}
+                                totalElements={reviewPageInfo.totalElements}
+                                totalPages={reviewPageInfo.totalPages}
+                                onPageChange={setReviewPage}
+                            />
                         </div>
                     </div>
                 </section>

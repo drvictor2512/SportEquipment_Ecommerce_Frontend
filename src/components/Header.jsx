@@ -1,10 +1,10 @@
-﻿import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { getCategoryLabel } from '../utils/categoryLabels';
 import { Handbag, Heart, User } from 'lucide-react';
 
-export default function Header({ categories = [], selectedCategoryId = '', searchValue = '', onSearchChange, onSearchClear, onSearchSubmit, onCategorySelect }) {
+export default function Header({ searchValue = '', onSearchChange, onSearchClear, onSearchSubmit }) {
   const [localSearch, setLocalSearch] = useState('');
   const [logoutError, setLogoutError] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -42,26 +42,26 @@ export default function Header({ categories = [], selectedCategoryId = '', searc
       <Link to="/" aria-label="Trang chủ ApexSport" className="text-3xl font-black tracking-tight text-slate-900 transition-opacity hover:opacity-80">APEXSPORT</Link>
 
       <form onSubmit={handleSubmit} className="flex min-w-48 flex-1 gap-2">
-        <input 
-          type="search" 
-          value={value} 
-          onChange={(event) => onSearchChange ? onSearchChange(event) : setLocalSearch(event.target.value)} 
-          placeholder="Tìm sản phẩm, giày, quần áo thể thao..." 
-          aria-label="Tìm sản phẩm" 
-          className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500" 
+        <input
+          type="search"
+          value={value}
+          onChange={(event) => onSearchChange ? onSearchChange(event) : setLocalSearch(event.target.value)}
+          placeholder="Tìm sản phẩm, giày, quần áo thể thao..."
+          aria-label="Tìm sản phẩm"
+          className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-base focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
         {value && (
-          <button 
-            type="button" 
-            aria-label="Xóa tìm kiếm" 
+          <button
+            type="button"
+            aria-label="Xóa tìm kiếm"
             onClick={() => onSearchClear ? onSearchClear() : setLocalSearch('')}
             className="px-2 text-slate-400 transition-colors hover:text-slate-700 font-bold"
           >
             ×
           </button>
         )}
-        <button 
-          type="submit" 
+        <button
+          type="submit"
           className="rounded-lg bg-blue-600 px-4 text-base font-medium text-white transition-colors hover:bg-blue-700"
         >
           Tìm kiếm
@@ -78,18 +78,18 @@ export default function Header({ categories = [], selectedCategoryId = '', searc
       {/* Bookmark và Giỏ hàng */}
       <nav className="flex flex-wrap items-center gap-2 text-base font-semibold text-slate-600">
         <Link to="/favorite" className="rounded-full p-2 transition-colors hover:bg-slate-100 hover:text-slate-900 flex items-center">
-          <Heart className="w-6 h-6"/>
+          <Heart className="w-6 h-6" />
         </Link>
 
         <Link to="/cart" className="rounded-full p-2 transition-colors hover:bg-slate-100 hover:text-slate-900 flex items-center">
-          <Handbag className="w-6 h-6"/>
-        </Link>       
+          <Handbag className="w-6 h-6" />
+        </Link>
       </nav>
 
       {/* Phần Đăng nhập, Đăng ký hoặc Icon Profile kèm Dropdown */}
-      {!loading && (user ? 
+      {!loading && (user ?
         <div className="relative ml-auto" ref={dropdownRef}>
-          <button 
+          <button
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             className="flex items-center justify-center w-10 h-10 rounded-full bg-slate-100 text-slate-700 transition-colors hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
             aria-label="Tài khoản người dùng"
@@ -105,8 +105,8 @@ export default function Header({ categories = [], selectedCategoryId = '', searc
               </div>
 
               <div className="py-1">
-                <button 
-                  onClick={handleLogout} 
+                <button
+                  onClick={handleLogout}
                   className="w-full text-left px-4 py-2 text-sm text-red-600 transition-colors hover:bg-red-50 font-medium"
                 >
                   Đăng xuất
@@ -114,7 +114,7 @@ export default function Header({ categories = [], selectedCategoryId = '', searc
               </div>
             </div>
           )}
-        </div> : 
+        </div> :
         <div className="flex gap-2 text-base font-semibold ml-auto">
           <Link to="/login" className="rounded-lg px-3 py-1.5 transition-colors hover:bg-slate-100 hover:text-slate-900">Đăng nhập</Link>
           <Link to="/register" className="rounded-lg bg-blue-50 px-3 py-1.5 text-blue-600 transition-colors hover:bg-blue-100 hover:text-blue-700">Đăng ký</Link>
@@ -124,8 +124,8 @@ export default function Header({ categories = [], selectedCategoryId = '', searc
 
     {categories.length > 0 && <nav id="categories" aria-label="Danh mục sản phẩm" className="border-t border-slate-100"><div className="mx-auto flex max-w-[1400px] gap-6 overflow-x-auto px-6 py-2 text-base">
       {categories.map((category) => <button key={category.id} onClick={() => onCategorySelect ? onCategorySelect(category.id) : navigate(`/catalog?categoryId=${encodeURIComponent(category.id)}`)} className={`shrink-0 ${String(category.id) === String(selectedCategoryId) ? 'font-bold text-blue-600' : 'text-slate-600'}`}>{getCategoryLabel(category.name)}</button>)}
-        </div>
-      </nav>}
+    </div>
+    </nav>}
 
     {logoutError && <p role="alert" className="px-6 py-2 text-base text-red-600">{logoutError}</p>}
   </header>;
