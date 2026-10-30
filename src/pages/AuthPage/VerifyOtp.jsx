@@ -14,7 +14,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 
 // Import các hàm API từ authApi của bạn
-import { verifyRegister, resendRegister } from '../api/authApi';
+import { verifyRegister, resendRegister } from '../../api/authApi';
 
 export default function VerifyOtpPage() {
   const navigate = useNavigate();

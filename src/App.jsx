@@ -1,11 +1,11 @@
 ﻿import { useState } from 'react';
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './auth/useAuth';
-import HomePage from './pages/HomePage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import VerifyOtpPage from './pages/VerifyOtp';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import HomePage from './pages/HomePage/HomePage';
+import LoginPage from './pages/AuthPage/LoginPage';
+import RegisterPage from './pages/AuthPage/RegisterPage';
+import VerifyOtpPage from './pages/AuthPage/VerifyOtp';
+import ForgotPasswordPage from './pages/AuthPage/ForgotPasswordPage';
 import ProductCatalogPage from './pages/ProductCatalogPage/ProductCatalogPage';
 import ProductDetailPage from './pages/ProductDetailPage/ProductDetailPage';
 import AdminDashboardPage from './components/pages/AdminDashboardPage/AdminDashboardPage';
@@ -13,6 +13,7 @@ import AdminProductManagementPage from './components/pages/AdminProductManagemen
 import AdminCategoryManagementPage from './components/pages/AdminCategoryManagementPage/AdminCategoryManagementPage';
 import Header from './components/Header';
 import Footer from './components/Footer';
+import CartPage from './pages/CartPage/CartPage';
 
 function StoreLayout() {
   return <><Header /><Outlet /><Footer /></>;
@@ -61,6 +62,7 @@ export default function App() {
   return <Routes>
     <Route element={<StoreLayout />}>
       <Route index element={<HomePage />} />
+      <Route path="cart" element={<CartPage />}/>
       <Route element={<GuestRoute />}>
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
@@ -70,6 +72,7 @@ export default function App() {
       <Route path="forbidden" element={<MessagePage title="Bạn không có quyền truy cập">Trang này chỉ dành cho quản trị viên.</MessagePage>} />
       <Route path="*" element={<MessagePage title="Không tìm thấy trang">Đường dẫn không tồn tại.</MessagePage>} />
     </Route>
+    
     <Route path="catalog" element={<ProductCatalogPage />} />
     <Route path="products" element={<ProductCatalogPage />} />
     <Route path="categories" element={<Navigate to="/catalog#categories" replace />} />
