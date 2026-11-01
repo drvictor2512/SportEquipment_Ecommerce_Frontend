@@ -1,31 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import {
-  LayoutDashboard,
-  Package,
   FolderTree,
-  Tag,
-  ShoppingBag,
-  Building2,
-  MessageSquareCheck,
   ShieldCheck,
-  Sparkles,
-  Users,
   Search,
-  Bell,
   Plus,
   Edit,
   Trash2,
   X,
   Database,
-  RefreshCw,
   CheckCircle,
   AlertCircle,
   CornerDownRight,
   ChevronDown,
   ChevronRight,
   ShieldAlert,
-  Layers,
-  FileText
+  Layers
 } from 'lucide-react';
 import {
   getCategories,
@@ -48,8 +37,7 @@ const toSlug = (str) => {
     .replace(/^-+|-+$/g, '');
 };
 
-export default function AdminCategoryManagementPage({ onNavigate }) {
-  const [activeMenu, setActiveMenu] = useState('categories');
+export default function AdminCategoryManagementPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('ACTIVE_ONLY'); // 'ALL' | 'ACTIVE_ONLY' | 'INACTIVE'
   const [loading, setLoading] = useState(false);
@@ -551,131 +539,13 @@ export default function AdminCategoryManagementPage({ onNavigate }) {
     return sum + subCount;
   }, 0);
 
-  const menuItems = [
-    { id: 'dashboard', label: 'Bảng Điều Khiển', icon: LayoutDashboard },
-    { id: 'products', label: 'Sản Phẩm', icon: Package },
-    { id: 'categories', label: 'Danh Mục', icon: FolderTree },
-    { id: 'coupons', label: 'Mã Giảm Giá', icon: Tag },
-    { id: 'orders', label: 'Đơn Hàng', icon: ShoppingBag },
-    { id: 'reconciliation', label: 'Đối Soát Thanh Toán', icon: Building2 },
-    { id: 'reviews', label: 'Kiểm Duyệt Đánh Giá', icon: MessageSquareCheck },
-    { id: 'audit', label: 'Nhật Ký Hệ Thống', icon: ShieldCheck },
-    { id: 'cleanup', label: 'Dọn Dẹp Đa Phương Tiện', icon: Sparkles },
-    { id: 'access', label: 'Quyền & Khóa Tài Khoản', icon: Users }
-  ];
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 flex font-sans antialiased">
-      {/* 1. SIDEBAR BÊN TRÁI (GIỮ Y NGUYÊN THEO FIGMA) */}
-      <aside className="w-72 bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-sm">
-        <div className="p-5 flex-1 flex flex-col">
-          {/* Logo ApexSport */}
-          <div className="flex items-center gap-3 mb-8 px-1">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-xl shadow-md shadow-blue-500/25">
-              A
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-black tracking-tight text-slate-900 font-display">
-                  ApexSport
-                </span>
-                <span className="px-1.5 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-700 tracking-wider">
-                  BẢNG QUẢN TRỊ
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Menu Điều Hướng */}
-          <nav className="space-y-1 flex-1">
-<<<<<<< HEAD
-            {menuItems.filter((item) => ['dashboard', 'products', 'categories', 'reviews'].includes(item.id)).map((item) => {
-=======
-            {menuItems.filter((item) => ['dashboard', 'products', 'categories', 'coupons', 'access'].includes(item.id)).map((item) => {
->>>>>>> origin/phuc
-              const Icon = item.icon;
-              const isActive = activeMenu === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    setActiveMenu(item.id);
-                    if (onNavigate) onNavigate(item.id);
-                  }}
-                  className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                    isActive
-                      ? 'bg-blue-600 text-white font-bold shadow-sm shadow-blue-600/30'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
-                  }`}
-                >
-                  <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-slate-500'}`} />
-                  <span className="truncate">{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Trạng Thái Máy Chủ */}
-          <div className="mt-8 pt-4 border-t border-slate-100">
-            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70 hover:bg-slate-100/60 transition-colors text-xs">
-              <div className="flex items-center gap-2.5 text-slate-700 font-semibold">
-                <Database className="w-4 h-4 text-blue-600" />
-                <span>Cụm Máy Chủ Trung Tâm</span>
-              </div>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50" />
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* 2. KHU VỰC NỘI DUNG CHÍNH (FULL WIDTH - ĐÃ BỎ CỘT BÊN PHẢI NHƯ BẠN YÊU CẦU) */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        {/* Top Header Bar */}
-        <header className="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between shrink-0 sticky top-0 z-20">
-          <div className="relative w-96">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm kiếm sản phẩm, đơn hàng, nhật ký..."
-              className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-700 pl-10 pr-4 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition-all placeholder-slate-400"
-            />
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          </div>
-
-          <div className="flex items-center gap-5">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-600">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              Hệ Thống Bình Thường
-            </div>
-
-            <button
-              onClick={fetchCategoriesFromApi}
-              title="Làm mới dữ liệu từ API"
-              className="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-blue-600' : ''}`} />
-            </button>
-
-            <button className="relative p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors">
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500" />
-            </button>
-
-            <div className="flex items-center gap-3 pl-3 border-l border-slate-200">
-              <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-xs shadow-sm">
-                QT
-              </div>
-              <div>
-                <div className="text-sm font-bold text-slate-800 leading-tight">Quản Trị Viên ApexSport</div>
-                <div className="text-xs font-bold text-blue-600">QUẢN TRỊ VIÊN</div>
-              </div>
-            </div>
-          </div>
-        </header>
+    <div className="admin-page-root admin-inventory-page admin-categories-page">
+      <div className="min-w-0">
 
         {/* Nội dung trang Category Hierarchy */}
-        <main className="p-8 space-y-6 flex-1">
+        <main className="admin-page-content space-y-6">
           {/* Toast thông báo API */}
           {apiNotice && (
             <div
@@ -779,8 +649,8 @@ export default function AdminCategoryManagementPage({ onNavigate }) {
           )}
 
           {/* Thanh Tìm Kiếm & Nút Thao Tác (Theo Đúng Figma) */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3 w-full sm:w-auto flex-1 max-w-xl">
+          <div className="admin-category-toolbar">
+            <div className="admin-category-filters">
               <div className="relative flex-1">
                 <input
                   type="text"
@@ -823,18 +693,18 @@ export default function AdminCategoryManagementPage({ onNavigate }) {
           </div>
 
           {/* BẢNG PHÂN CẤP DANH MỤC FULL WIDTH (Y HỆT FIGMA, CỘT PHẢI ĐÃ BỎ) */}
-          <div className="space-y-4">
+          <div className="admin-category-table-scroll">
             {/* Header cột của bảng */}
-            <div className="bg-slate-100/70 border border-slate-200/80 rounded-xl px-5 py-2.5 grid grid-cols-12 text-xs font-bold text-slate-500 uppercase tracking-wider items-center">
+            <div className="admin-category-row admin-category-table-head bg-slate-100/70 border border-slate-200/80 rounded-xl text-xs font-bold text-slate-500 uppercase tracking-wider">
               <div className="col-span-1 text-center">THỨ TỰ</div>
-              <div className="col-span-6 pl-2">CẤU TRÚC PHÂN CẤP & ĐƯỜNG DẪN SLUG</div>
+              <div className="admin-category-name col-span-6 pl-2">CẤU TRÚC PHÂN CẤP & ĐƯỜNG DẪN SLUG</div>
               <div className="col-span-2 text-center">SỐ LƯỢNG SẢN PHẨM</div>
               <div className="col-span-2 text-center">TRẠNG THÁI</div>
               <div className="col-span-1 text-right pr-2">THAO TÁC</div>
             </div>
 
             {/* Danh sách từng Card Danh Mục Phân Cấp */}
-            <div className="space-y-3">
+            <div className="admin-category-list space-y-4">
               {paginatedCategories.map((category, catIdx) => {
                 const isExpanded = expandedCategoryIds.includes(category.id);
                 return (
@@ -843,7 +713,7 @@ export default function AdminCategoryManagementPage({ onNavigate }) {
                     className="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden transition-all"
                   >
                     {/* Dòng Danh Mục Cha (Root Category) */}
-                    <div className="p-4 grid grid-cols-12 items-center hover:bg-slate-50/50 transition-colors">
+                    <div className="admin-category-row admin-category-parent hover:bg-slate-50/50 transition-colors">
                       {/* Cột Thứ tự + Mũi tên mở rộng */}
                       <div className="col-span-1 flex items-center justify-center gap-1.5">
                         <button
@@ -934,12 +804,12 @@ export default function AdminCategoryManagementPage({ onNavigate }) {
                         {category.subcategories.map((sub) => (
                           <div
                             key={sub.id}
-                            className="p-3 pl-8 grid grid-cols-12 items-center hover:bg-white transition-colors"
+                            className="admin-category-row admin-category-child hover:bg-white transition-colors"
                           >
                             <div className="col-span-1" />
 
                             {/* Cột Icon mũi tên rẽ nhánh + Tên danh mục con */}
-                            <div className="col-span-6 flex items-center gap-3">
+                            <div className="admin-category-name col-span-6 flex items-center gap-3">
                               <CornerDownRight className="w-4 h-4 text-slate-400 shrink-0" />
                               <div>
                                 <span className="font-bold text-slate-800 text-xs">
@@ -1064,24 +934,6 @@ export default function AdminCategoryManagementPage({ onNavigate }) {
         </main>
 
         {/* FOOTER (THEO ĐÚNG FIGMA) */}
-        <footer className="h-14 border-t border-slate-200 px-8 flex flex-wrap items-center justify-between text-xs text-slate-500 font-medium bg-white shrink-0 mt-auto">
-          <div className="flex items-center gap-2">
-            <span>ApexSport Control Core</span>
-            <span>•</span>
-            <span>Phiên bản 4.18.2</span>
-            <span>•</span>
-            <span className="text-emerald-600 font-bold">Bản dựng Kiểm định #8921-a</span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
-            <span>Chứng nhận SOC2 Type II & PCI-DSS v4.0</span>
-          </div>
-
-          <div>
-            © 2026 Bản quyền thuộc về ApexSport Engine. Đã đăng ký bản quyền.
-          </div>
-        </footer>
       </div>
 
       {/* 3. MODAL THAY THẾ CỘT BÊN PHẢI (CHỨA ĐẦY ĐỦ CÁC TRƯỜNG TẠO / SỬA THEO FIGMA) */}

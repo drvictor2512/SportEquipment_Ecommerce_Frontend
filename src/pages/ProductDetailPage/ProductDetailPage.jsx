@@ -9,7 +9,7 @@ import ReviewSummary from './components/ReviewSummary';
 import ReviewList from './components/ReviewList';
 import { getProductById } from '../../api/productApi';
 import { getCategories } from '../../api/categoryApi';
-import { createProductReview, getProductReviews, getProductReviewSummary } from '../../api/reviewApi';
+import { getProductReviews, getProductReviewSummary } from '../../api/reviewApi';
 import { getCategoryLabel, getSubCategoryLabel } from '../../utils/categoryLabels';
 import { useAuth } from '../../auth/useAuth';
 
@@ -115,10 +115,9 @@ export default function ProductDetailPage() {
         return () => window.clearTimeout(timer);
     }, [loadReviewData]);
 
-    const handleNewReview = async ({ orderId, productId, rating, comment, schemaVersion }) => {
-        await createProductReview(orderId, productId, { rating, comment, schemaVersion });
+    const handleReviewChanged = () => {
         setReviewPage(0);
-        if (reviewPage === 0) await loadReviewData();
+        if (reviewPage === 0) void loadReviewData();
     };
     const productCategory = categories.find((category) =>
         (category.subCategories || []).some((subCategory) => String(subCategory.id) === String(product?.subCategoryId))
@@ -128,7 +127,7 @@ export default function ProductDetailPage() {
     );
 
     return (
-        <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased">
+        <div className="product-detail-page min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800 antialiased">
             <Header />
 
             {/* Breadcrumb Section */}
@@ -198,7 +197,7 @@ export default function ProductDetailPage() {
 
                 {/* Biểu mẫu đánh giá sản phẩm */}
                 <section id="write-review">
-                    <ReviewForm productId={id} onReviewSubmitted={handleNewReview} authenticated={user?.role === 'USER'} isAdmin={user?.role === 'ADMIN'} />
+                    <ReviewForm key={`${user?.id || 'guest'}:${id}`} productId={id} onReviewChanged={handleReviewChanged} authenticated={!!user} />
                 </section>
 
                 {/* Phần đánh giá sản phẩm */}

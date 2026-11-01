@@ -1,4 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
 @import "tailwindcss";
+
+@theme {
+    --font-sans: 'Roboto', sans-serif;
+    --font-display: 'Roboto', sans-serif;
+    --font-mono: 'Roboto', sans-serif;
+}
 
 .price-scope-range {
     appearance: none;
@@ -37,3 +44,11 @@
     pointer-events: auto;
     cursor: grab;
 }
+body { font-family:var(--font-sans); font-size:16px; line-height:1.6; }
+button, input, select, textarea { font-family:inherit; }
+button, a, input, select, textarea { -webkit-tap-highlight-color:transparent; }
+button:focus-visible, a:focus-visible { outline:3px solid #93c5fd; outline-offset:3px; }
+.product-detail-page .text-xs { font-size:14px; }
+.product-detail-page .text-sm { font-size:16px; }
+.product-detail-page button { min-height:44px; }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation:none!important; transition:none!important; } }

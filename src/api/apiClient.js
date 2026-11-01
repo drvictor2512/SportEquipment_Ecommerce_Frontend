@@ -2,7 +2,7 @@ import axios from "axios";
 
 // Khi dev: Vite proxy chuyển /api/* → http://localhost:8080/api/*
 // Khi prod: cần đặt VITE_API_BASE_URL trong .env
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
+const BASE_URL = import.meta.env.DEV ? "" : (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "").replace(/\/api$/i, "");
 
 const apiClient = axios.create({
     baseURL: BASE_URL,
@@ -47,9 +47,11 @@ apiClient.interceptors.request.use(
     (config) => {
         const token = getAccessToken();
 
-        if (token) {
+        if (token && !config.skipAuth) {
             config.headers.Authorization = `Bearer ${token}`;
         }
+
+        if (config.skipAuth) delete config.headers.Authorization;
 
         if (config.data instanceof FormData) {
             delete config.headers["Content-Type"];
@@ -97,6 +99,7 @@ apiClient.interceptors.response.use(
 
         // Chỉ xử lý khi access token hết hạn / không hợp lệ
         if (
+            originalRequest.skipAuth ||
             error.response.status !== 401 ||
             originalRequest._retry ||
             isAuthRequest(originalRequest.url)

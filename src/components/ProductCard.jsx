@@ -1,22 +1,25 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { addToGuestCart } from '../utils/guestCart'
+import { getCategoryLabel, getSubCategoryLabel } from '../utils/categoryLabels';
+import { apiError } from '../utils/apiError';
 import { addToCart } from '../api/cartApi';
 
 import { useAuth } from '../auth/useAuth';
 
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle, AlertCircle } from 'lucide-react';
 
 export default function ProductCard({ product, viewMode = 'grid', catalogMode = false }) {
     const navigate = useNavigate();
     const [imgError, setImgError] = useState(false);
-    const { user } = useAuth();
+    const { user, loading: authLoading } = useAuth();
+    const [adding, setAdding] = useState(false);
+    const [addError, setAddError] = useState('');
     const [showSuccessModal, setShowSuccessModal] = useState(false);
 
     const isOutOfStock =
-        product.status === 'OUT_OF_STOCK' ||
-        product.status === 'INACTIVE' ||
-        (product.stockQuantity !== undefined && product.stockQuantity <= 0);
+        product.status !== 'ACTIVE' || !Number.isFinite(Number(product.price)) || Number(product.price) <= 0 ||
+        !Number.isSafeInteger(Number(product.stockQuantity)) || Number(product.stockQuantity) <= 0;
 
     const displayTitle = product.name || product.title || 'Sản phẩm';
     const displayImage =
@@ -34,10 +37,10 @@ export default function ProductCard({ product, viewMode = 'grid', catalogMode = 
             : product.category
                 ? getCategoryLabel(product.category)
                 : '';
-    const displayRating = product.rating || 4.8;
+    const displayRating = product.rating ?? null;
     const displayReviews = product.reviews ?? product.reviewCount ?? 0;
     const stockQty = product.stockQuantity ?? 0;
-    const secondaryTextSize = catalogMode ? 'text-sm' : 'text-xs';
+    const secondaryTextSize = 'text-sm';
     const titleTextSize = catalogMode ? 'text-lg' : 'text-base';
 
     const formatPrice = (p) => {
@@ -54,6 +57,8 @@ export default function ProductCard({ product, viewMode = 'grid', catalogMode = 
         e.preventDefault();
         e.stopPropagation();
 
+        if (adding || isOutOfStock || authLoading) return;
+        setAdding(true); setAddError('');
         try {
             if (user) {
                 await addToCart({
@@ -66,40 +71,37 @@ export default function ProductCard({ product, viewMode = 'grid', catalogMode = 
 
             setShowSuccessModal(true);
         } catch (error) {
-            console.error(
-                'Không thể thêm vào giỏ hàng:',
-                error.response?.data ?? error
-            );
-        }
+            setAddError(apiError(error));
+        } finally { setAdding(false); }
     };
 
-    if (showSuccessModal) {
+    if (showSuccessModal || addError) {
         return (
             <div className="fixed inset-0 z-[9999] flex items-center justify-center
                     bg-black/40 backdrop-blur-sm p-4">
-                <div className="w-full max-w-sm rounded-2xl bg-white p-6
+                <div className="w-full max-w-md rounded-2xl bg-white p-6
                                     shadow-xl animate-in fade-in zoom-in duration-200">
 
-                    {/* Icon thành công */}
+                    {/* Kết quả thêm giỏ hàng */}
                     <div className="mx-auto mb-4 flex h-14 w-14 items-center
                                     justify-center rounded-full bg-green-100">
-                        <CheckCircle className="h-8 w-8 text-green-600" />
+                        {addError ? <AlertCircle className="h-8 w-8 text-red-600" /> : <CheckCircle className="h-8 w-8 text-green-600" />}
                     </div>
 
                     {/* Nội dung */}
                     <h2 className="text-center text-xl font-semibold text-gray-900">
-                        Thêm vào giỏ hàng thành công!
+                        {addError ? 'Chưa thêm được sản phẩm' : 'Thêm vào giỏ hàng thành công!'}
                     </h2>
 
-                    <p className="mt-2 text-center text-sm text-gray-500">
-                        Sản phẩm đã được thêm vào giỏ hàng của bạn.
+                    <p className="mt-2 text-center text-base text-gray-500">
+                        {addError || 'Sản phẩm đã được thêm vào giỏ hàng của bạn.'}
                     </p>
 
                     {/* Nút đóng */}
                     <button
-                        onClick={() => setShowSuccessModal(false)}
+                        onClick={() => { setShowSuccessModal(false); setAddError(''); }}
                         className="mt-6 w-full rounded-xl bg-black px-4 py-3
-                                text-sm font-medium text-white
+                                text-base font-medium text-white
                                 transition hover:bg-gray-800"
                     >
                         Tiếp tục mua sắm
@@ -159,13 +161,13 @@ export default function ProductCard({ product, viewMode = 'grid', catalogMode = 
                     <div className="flex items-center justify-between mt-3">
                         <div className="flex items-center gap-1 text-amber-400 text-sm">
                             {'★'.repeat(5)}
-                            <span className="text-slate-500 ml-1">{displayRating}</span>
+                            <span className="text-slate-500 ml-1">{displayRating ?? '—'}</span>
                             {displayReviews > 0 && <span className="text-slate-400">({displayReviews})</span>}
                         </div>
                         <button
                             type="button"
                             onClick={handleAddToCart}
-                            disabled={isOutOfStock}
+                            disabled={isOutOfStock || adding || authLoading}
                             className={`text-[13px] font-bold px-3 py-1.5 rounded-xl transition-all ${isOutOfStock
                                     ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                                     : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/30 active:scale-95'
@@ -225,7 +227,7 @@ export default function ProductCard({ product, viewMode = 'grid', catalogMode = 
                     {'★★★★★'.split('').map((s, i) => (
                         <span key={i}>{s}</span>
                     ))}
-                    <span className={`text-slate-500 ml-1 ${catalogMode ? 'text-sm' : 'text-xs'} font-medium`}>{displayRating}</span>
+                    <span className={`text-slate-500 ml-1 ${catalogMode ? 'text-sm' : 'text-xs'} font-medium`}>{displayRating ?? '—'}</span>
                     {displayReviews > 0 && <span className={`text-slate-400 ${catalogMode ? 'text-sm' : 'text-xs'}`}>({displayReviews})</span>}
                 </div>
 
@@ -236,7 +238,7 @@ export default function ProductCard({ product, viewMode = 'grid', catalogMode = 
                     <button
                         type="button"
                         onClick={handleAddToCart}
-                        disabled={isOutOfStock}
+                        disabled={isOutOfStock || adding || authLoading}
                         className={`shrink-0 whitespace-nowrap rounded-xl py-1.5 text-xs font-bold transition-all ${catalogMode ? 'px-2.5' : 'px-3'} ${isOutOfStock
                             ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                             : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm shadow-blue-500/30 active:scale-95'

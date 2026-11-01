@@ -1,15 +1,14 @@
 import { useState, useRef, useEffect } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { getCategoryLabel } from '../utils/categoryLabels';
-import { Handbag, Heart, User } from 'lucide-react';
+import { Handbag, User } from 'lucide-react';
 
-export default function Header({ searchValue = '', onSearchChange, onSearchClear, onSearchSubmit }) {
+export default function Header({ searchValue = '', onSearchChange, onSearchClear, onSearchSubmit, categories = [], onCategorySelect, selectedCategoryId }) {
   const [localSearch, setLocalSearch] = useState('');
   const [logoutError, setLogoutError] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const { user, isAdmin, loading, signOut } = useAuth();
-  const location = useLocation();
   const navigate = useNavigate();
   const dropdownRef = useRef(null);
   const value = onSearchChange ? searchValue : localSearch;
@@ -72,16 +71,14 @@ export default function Header({ searchValue = '', onSearchChange, onSearchClear
       <nav className="flex flex-wrap items-center gap-2 text-base font-semibold text-slate-600">
         <Link to="/catalog" className="rounded-lg px-3 py-1.5 transition-colors hover:bg-slate-100 hover:text-slate-900">Sản phẩm</Link>
         <Link to="/catalog#categories" className="rounded-lg px-3 py-1.5 transition-colors hover:bg-slate-100 hover:text-slate-900">Danh mục</Link>
+        <Link to="/chat" className="rounded-lg px-3 py-1.5 transition-colors hover:bg-blue-50 hover:text-blue-700">AI tư vấn</Link>
+        {user && <Link to="/orders" className="rounded-lg px-3 py-1.5 transition-colors hover:bg-slate-100 hover:text-slate-900">Đơn mua</Link>}
         {isAdmin && <Link to="/admin" className="rounded-lg px-3 py-1.5 text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700">Quản trị</Link>}
       </nav>
 
-      {/* Bookmark và Giỏ hàng */}
+      {/* Giỏ hàng */}
       <nav className="flex flex-wrap items-center gap-2 text-base font-semibold text-slate-600">
-        <Link to="/favorite" className="rounded-full p-2 transition-colors hover:bg-slate-100 hover:text-slate-900 flex items-center">
-          <Heart className="w-6 h-6" />
-        </Link>
-
-        <Link to="/cart" className="rounded-full p-2 transition-colors hover:bg-slate-100 hover:text-slate-900 flex items-center">
+        <Link to="/cart" aria-label="Giỏ hàng" className="rounded-full p-2 transition-colors hover:bg-slate-100 hover:text-slate-900 flex items-center">
           <Handbag className="w-6 h-6" />
         </Link>
       </nav>
@@ -105,6 +102,8 @@ export default function Header({ searchValue = '', onSearchChange, onSearchClear
               </div>
 
               <div className="py-1">
+                <Link to="/orders" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-3 text-base text-slate-700 hover:bg-slate-50">Đơn mua của tôi</Link>
+                <Link to="/chat" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-3 text-base text-slate-700 hover:bg-slate-50">Trò chuyện với AI</Link>
                 <button
                   onClick={handleLogout}
                   className="w-full text-left px-4 py-2 text-sm text-red-600 transition-colors hover:bg-red-50 font-medium"

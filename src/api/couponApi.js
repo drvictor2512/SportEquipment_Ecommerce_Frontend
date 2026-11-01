@@ -1,8 +1,8 @@
 import apiClient from './apiClient';
 
 /**
- * Lấy danh sách coupon (có phân trang & lọc)
- * @param {object} params - { page, size, status, search }
+ * Lấy toàn bộ coupon; frontend thực hiện lọc và phân trang
+ * Backend trả ApiResponse<List<CouponDTO>>.
  */
 export const getCoupons = (params = {}) => {
   return apiClient.get('/api/admin/coupons', { params });

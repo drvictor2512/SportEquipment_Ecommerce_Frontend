@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import apiClient, { clearTokens, getAccessToken, getRefreshToken } from '../api/apiClient';
 import { login, logout } from '../api/authApi';
+import { mergeGuestCart } from '../utils/cartMerge';
 import { AuthContext } from './useAuth';
 
 export default function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [cartMergeNotice, setCartMergeNotice] = useState('');
   const generation = useRef(0);
   const reloadSession = useCallback(async () => {
     const current = ++generation.current;
@@ -50,6 +52,8 @@ export default function AuthProvider({ children }) {
       clearTokens();
       throw new Error('Thông tin tài khoản không hợp lệ.');
     }
+    try { setCartMergeNotice(await mergeGuestCart(authenticatedUser.id)); }
+    catch { setCartMergeNotice('Chưa chuyển được giỏ tạm. Vui lòng kiểm tra trong giỏ hàng.'); }
     setUser(authenticatedUser);
     setError('');
     setLoading(false);
@@ -60,5 +64,5 @@ export default function AuthProvider({ children }) {
     try { await logout(); }
     finally { setUser(null); setError(''); }
   };
-  return <AuthContext.Provider value={{ user, isAdmin: user?.role === 'ADMIN', loading, error, reloadSession, signIn, signOut }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, isAdmin: user?.role === 'ADMIN', loading, error, reloadSession, signIn, signOut, cartMergeNotice }}>{children}</AuthContext.Provider>;
 }

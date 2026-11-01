@@ -12,8 +12,6 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { addToCart, getCart } from '../../api/cartApi';
-import { clearGuestCart } from '../../utils/guestCart';
 
 // Import API đăng nhập
 import { useAuth } from '../../auth/useAuth';
@@ -43,55 +41,6 @@ export default function LoginPage() {
         // 1. Gọi API Login từ authApi (authApi đã tự động lưu token qua setTokens nếu thành công)
         const user = await signIn({ email: email.trim(), password });
 
-        console.log(
-            'Token sau đăng nhập:',
-            localStorage.getItem('accessToken') ? 'Đã có token' : 'Không có token'
-        );
-        console.log('User sau đăng nhập:', user);
-
-        // ========================================================
-        // 2. ĐỒNG BỘ GIỎ HÀNG TẠM (GUEST CART) LÊN SERVER
-        // ========================================================
-        try {
-            const rawGuestCart = localStorage.getItem('guest_cart');
-
-            if (rawGuestCart) {
-                const guestCart = JSON.parse(rawGuestCart);
-                const items = guestCart.items;
-
-                if (Array.isArray(items) && items.length > 0) {
-                    console.log('Guest cart:', items);
-
-                    for (const item of items) {
-                        await addToCart({
-                            productId: String(item.productId),
-                            quantity: Number(item.quantity),
-                        });
-                    }
-
-                    // Kiểm tra lại giỏ hàng trên server
-                    const response = await getCart();
-                    const serverItems = response.data?.data?.items;
-
-                    console.log('Giỏ hàng server:', serverItems);
-
-                    if (Array.isArray(serverItems) && serverItems.length > 0) {
-                        clearGuestCart();
-                        console.log('Đồng bộ giỏ hàng thành công');
-                    } else {
-                        console.error('Giỏ hàng server vẫn rỗng');
-                    }
-                }
-            }
-        } catch (syncError) {
-            console.error(
-                'Đồng bộ giỏ hàng thất bại:',
-                syncError.response?.data ?? syncError
-            );
-        }
-        // ========================================================
-
-        // 3. Xử lý điều hướng trang sau khi đăng nhập và đồng bộ thành công
         const from = location.state?.from;
         const safeFrom = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//')
             && !/^\/(login|register|forgot-password)(\/|\?|$)/.test(from)

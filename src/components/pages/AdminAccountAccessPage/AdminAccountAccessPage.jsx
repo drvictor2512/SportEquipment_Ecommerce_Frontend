@@ -1,42 +1,27 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  LayoutDashboard,
-  Package,
-  FolderTree,
-  Tag,
-  ShoppingBag,
-  Building2,
-  MessageSquareCheck,
   ShieldCheck,
-  Sparkles,
   Users,
   Search,
   Lock,
   Unlock,
-  ShieldAlert,
   CheckCircle2,
   AlertTriangle,
   X,
   RefreshCw,
   UserCheck,
   UserX,
-  Phone,
   Mail,
-  MapPin,
   Clock,
   Shield,
   KeyRound,
-  Eye,
-  SlidersHorizontal,
-  ChevronDown,
-  Database
+  Eye
 } from 'lucide-react';
 import { useAuth } from '../../../auth/useAuth';
 import { getAdminUsers, updateAccountAccess } from '../../../api/accountAccessApi';
 
-export default function AdminAccountAccessPage({ onNavigate }) {
+export default function AdminAccountAccessPage() {
   const { user: currentAdmin } = useAuth();
-  const [activeMenu, setActiveMenu] = useState('access');
 
   // Dữ liệu người dùng từ API
   const [users, setUsers] = useState([]);
@@ -77,17 +62,6 @@ export default function AdminAccountAccessPage({ onNavigate }) {
     user: null,
   });
 
-  const menuItems = [
-    { id: 'dashboard', label: 'Bảng Điều Khiển', icon: LayoutDashboard },
-    { id: 'products', label: 'Sản Phẩm', icon: Package },
-    { id: 'categories', label: 'Danh Mục', icon: FolderTree },
-    { id: 'coupons', label: 'Mã Giảm Giá', icon: Tag },
-    { id: 'access', label: 'Quyền & Khóa Tài Khoản', icon: ShieldAlert },
-    { id: 'orders', label: 'Đơn Hàng', icon: ShoppingBag },
-    { id: 'reconciliation', label: 'Đối Soát Thanh Toán', icon: Building2 },
-    { id: 'reviews', label: 'Kiểm Duyệt Đánh Giá', icon: MessageSquareCheck },
-    { id: 'audit', label: 'Nhật Ký Hệ Thống', icon: ShieldCheck },
-  ];
 
   // Tải danh sách tài khoản từ API
   const fetchUsers = async (showToast = false) => {
@@ -296,106 +270,11 @@ export default function AdminAccountAccessPage({ onNavigate }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 flex font-sans antialiased">
-      {/* 1. SIDEBAR BÊN TRÁI (Chuẩn kích thước font chữ và icon) */}
-      <aside className="w-72 bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-sm">
-        <div className="p-5">
-          {/* Logo ApexSport Admin Console */}
-          <div className="flex items-center gap-3 mb-8 px-1">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-xl shadow-md shadow-blue-500/25">
-              A
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-black tracking-tight text-slate-900 font-display">
-                  ApexSport
-                </span>
-                <span className="px-2 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-700 tracking-wider">
-                  BẢNG QUẢN TRỊ
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Menu Điều Hướng */}
-          <nav className="space-y-1">
-            {menuItems
-              .filter((item) =>
-                ['dashboard', 'products', 'categories', 'coupons', 'access'].includes(item.id)
-              )
-              .map((item) => {
-                const Icon = item.icon;
-                const isActive = activeMenu === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => {
-                      setActiveMenu(item.id);
-                      if (onNavigate) onNavigate(item.id);
-                    }}
-                    className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                      isActive
-                        ? 'bg-blue-600 text-white font-bold shadow-sm shadow-blue-600/30'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
-                    }`}
-                  >
-                    <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-slate-500'}`} />
-                    <span className="truncate">{item.label}</span>
-                  </button>
-                );
-              })}
-          </nav>
-
-          {/* Trạng Thái Cụm Máy Chủ */}
-          <div className="mt-8 pt-4 border-t border-slate-100">
-            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
-              <div className="flex items-center gap-2.5 text-slate-700 font-semibold">
-                <Database className="w-4 h-4 text-blue-600" />
-                <span>Cụm Máy Chủ Trung Tâm</span>
-              </div>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50" />
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* 2. KHU VỰC NỘI DUNG CHÍNH (FULL WIDTH) */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        {/* Top Header Bar */}
-        <header className="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between shrink-0 sticky top-0 z-20">
-          <div className="relative w-96">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm kiếm tài khoản theo email, họ tên, SĐT..."
-              className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-700 pl-10 pr-4 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition-all placeholder-slate-400"
-            />
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          </div>
-
-          <div className="flex items-center gap-5">
-            <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-600">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              Hệ Thống Bảo Mật Hoạt Động
-            </div>
-
-            <div className="flex items-center gap-3 pl-3 border-l border-slate-200">
-              <div className="w-8 h-8 rounded-full bg-blue-100 border border-blue-200 flex items-center justify-center text-blue-700 font-bold text-xs">
-                {currentAdmin?.fullName ? currentAdmin.fullName.slice(0, 2).toUpperCase() : 'QT'}
-              </div>
-              <div>
-                <div className="text-sm font-bold text-slate-800 leading-tight">
-                  {currentAdmin?.fullName || 'Quản Trị Viên Hệ Thống'}
-                </div>
-                <div className="text-xs font-bold text-blue-600">QUẢN TRỊ VIÊN</div>
-              </div>
-            </div>
-          </div>
-        </header>
+    <div className="admin-page-root admin-account-page">
+      <div className="min-w-0">
 
         {/* Content Body */}
-        <main className="p-8 space-y-6">
+        <main className="admin-page-content space-y-6">
           {/* Toast thông báo API */}
           {apiNotice && (
             <div
@@ -431,7 +310,7 @@ export default function AdminAccountAccessPage({ onNavigate }) {
                   BẢO MẬT TÀI KHOẢN
                 </span>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <h1 className="text-2xl font-black text-slate-900 tracking-tight font-display">
                   Quản Lý Quyền & Khóa Tài Khoản
                 </h1>
@@ -456,7 +335,7 @@ export default function AdminAccountAccessPage({ onNavigate }) {
           </div>
 
           {/* 4 Thẻ Chỉ Số Tổng Quan (KPIs) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="admin-account-metrics">
             {/* Card 1: Tổng số tài khoản */}
             <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between">
               <div>
@@ -534,10 +413,10 @@ export default function AdminAccountAccessPage({ onNavigate }) {
           </div>
 
           {/* Thanh Bộ Lọc & Tab Trạng Thái */}
-          <div className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+          <div className="admin-account-panel bg-white rounded-3xl border border-slate-200/80 shadow-sm space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
               {/* Nút Tab Trạng Thái */}
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="admin-account-tabs">
                 {[
                   { id: 'ALL', label: 'Tất cả tài khoản', count: totalUsers },
                   { id: 'ACTIVE', label: 'Đang hoạt động', count: activeUsersCount },
@@ -570,7 +449,7 @@ export default function AdminAccountAccessPage({ onNavigate }) {
             </div>
 
             {/* Hàng Tìm Kiếm & Các Bộ Lọc Chi Tiết */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <div className="admin-account-filters">
               {/* Ô Tìm Kiếm */}
               <div className="md:col-span-5 relative">
                 <input
@@ -626,7 +505,7 @@ export default function AdminAccountAccessPage({ onNavigate }) {
 
             {/* BẢNG DANH SÁCH TÀI KHOẢN */}
             <div className="overflow-x-auto pt-2">
-              <table className="w-full text-left text-sm text-slate-600 border-collapse">
+              <table className="admin-account-table w-full text-left text-slate-600 border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
                     <th className="py-3.5 px-4">Tài Khoản & Người Dùng</th>
@@ -925,23 +804,6 @@ export default function AdminAccountAccessPage({ onNavigate }) {
           </div>
 
           {/* Chân Trang */}
-          <footer className="pt-6 border-t border-slate-200/80 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div>
-              Hệ Thống Quản Trị ApexSport • Phiên bản 4.18.2 •{' '}
-              <span className="text-emerald-600 font-bold">Bảo Mật Máy Chủ #8921-a</span>
-            </div>
-            <div className="flex items-center gap-6">
-              <button
-                onClick={() => fetchUsers(true)}
-                className="hover:text-blue-600 transition-colors"
-              >
-                Đồng Bộ Quyền Hạn
-              </button>
-              <a href="#privacy" className="hover:text-blue-600 transition-colors">
-                Chính Sách Kiểm Soát Truy Cập
-              </a>
-            </div>
-          </footer>
         </main>
       </div>
 

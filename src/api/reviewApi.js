@@ -29,8 +29,8 @@ export const createProductReview = async (orderId, productId, data) => {
  * Lấy danh sách đánh giá của chính mình
  * GET /api/reviews/me
  */
-export const getMyReviews = async (params = {}) => {
-    return apiClient.get("/api/reviews/me", { params });
+export const getMyReviews = async (params = {}, config = {}) => {
+    return apiClient.get("/api/reviews/me", { ...config, params });
 };
 
 /**
@@ -60,7 +60,7 @@ export const getAdminReviews = async (params = {}) => {
 };
 
 /**
- * Ẩn review và ghi audit ở backend.
+ * Ẩn review bằng version và lý do.
  * POST /api/admin/reviews/{id}/hide
  */
 export const hideAdminReview = async (id, data) => {
@@ -68,7 +68,7 @@ export const hideAdminReview = async (id, data) => {
 };
 
 /**
- * Hiện lại review đã ẩn và ghi audit ở backend.
+ * Hiện lại review bằng version và lý do.
  * POST /api/admin/reviews/{id}/unhide
  */
 export const unhideAdminReview = async (id, data) => {

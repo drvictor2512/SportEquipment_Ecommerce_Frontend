@@ -1,38 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import {
-  LayoutDashboard,
   Package,
-  FolderTree,
-  Tag,
-  ShoppingBag,
-  Building2,
-  MessageSquareCheck,
-  ShieldCheck,
-  Sparkles,
-  Users,
   Search,
-  Bell,
   Download,
   Plus,
-  CheckCircle2,
   AlertTriangle,
   FileText,
   Wallet,
   Check,
-  ChevronDown,
-  Layers,
   Edit,
   Trash2,
   RotateCcw,
-  ExternalLink,
-  ChevronLeft,
-  ChevronRight,
-  UploadCloud,
   X,
   Zap,
   ShieldAlert,
   FileSpreadsheet,
-  Database,
   RefreshCw,
   CheckCircle,
   AlertCircle
@@ -46,8 +28,7 @@ import {
 } from '../../../api/productApi';
 import { getCategories } from '../../../api/categoryApi';
 
-export default function AdminProductManagementPage({ onNavigate }) {
-  const [activeMenu, setActiveMenu] = useState('products');
+export default function AdminProductManagementPage() {
   const [statusTab, setStatusTab] = useState('ALL'); // 'ALL' | 'ACTIVE' | 'INACTIVE' | 'OUT_OF_STOCK'
   const [includeDeleted, setIncludeDeleted] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -530,132 +511,13 @@ export default function AdminProductManagementPage({ onNavigate }) {
     }
   };
 
-  const menuItems = [
-    { id: 'dashboard', label: 'Bảng Điều Khiển', icon: LayoutDashboard },
-    { id: 'products', label: 'Sản Phẩm', icon: Package },
-    { id: 'categories', label: 'Danh Mục', icon: FolderTree },
-    { id: 'coupons', label: 'Mã Giảm Giá', icon: Tag },
-    { id: 'orders', label: 'Đơn Hàng', icon: ShoppingBag },
-    { id: 'reconciliation', label: 'Đối Soát Thanh Toán', icon: Building2 },
-    { id: 'reviews', label: 'Kiểm Duyệt Đánh Giá', icon: MessageSquareCheck },
-    { id: 'audit', label: 'Nhật Ký Hệ Thống', icon: ShieldCheck },
-    { id: 'cleanup', label: 'Dọn Dẹp Đa Phương Tiện', icon: Sparkles },
-    { id: 'access', label: 'Quyền & Khóa Tài Khoản', icon: Users },
-  ];
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-800 flex font-sans antialiased">
-      {/* 1. SIDEBAR BÊN TRÁI */}
-      <aside className="w-72 bg-white border-r border-slate-200 flex flex-col shrink-0 shadow-sm">
-        <div className="p-5">
-          {/* Logo ApexSport */}
-          <div className="flex items-center gap-3 mb-8 px-1">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-black text-xl shadow-md shadow-blue-500/25">
-              A
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-lg font-black tracking-tight text-slate-900 font-display">
-                  ApexSport
-                </span>
-                <span className="px-2 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-700 tracking-wider">
-                  BẢNG QUẢN TRỊ
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Menu Điều Hướng */}
-          <nav className="space-y-1">
-<<<<<<< HEAD
-            {menuItems.filter((item) => ['dashboard', 'products', 'categories', 'reviews'].includes(item.id)).map((item) => {
-=======
-            {menuItems.filter((item) => ['dashboard', 'products', 'categories', 'coupons', 'access'].includes(item.id)).map((item) => {
->>>>>>> origin/phuc
-              const Icon = item.icon;
-              const isActive = activeMenu === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => {
-                    setActiveMenu(item.id);
-                    if (onNavigate) onNavigate(item.id);
-                  }}
-                  className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
-                    isActive
-                      ? 'bg-blue-600 text-white font-bold shadow-sm shadow-blue-600/30'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
-                  }`}
-                >
-                  <Icon className={`w-5 h-5 shrink-0 ${isActive ? 'text-white' : 'text-slate-500'}`} />
-                  <span className="truncate">{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Trạng Thái Máy Chủ */}
-          <div className="mt-8">
-            <div className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200/70 hover:bg-slate-100/60 transition-colors text-xs">
-              <div className="flex items-center gap-2.5 text-slate-700 font-semibold">
-                <Database className="w-4 h-4 text-blue-600" />
-                <span>Cụm Máy Chủ Trung Tâm</span>
-              </div>
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500/50" />
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {/* 2. KHU VỰC NỘI DUNG CHÍNH */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        {/* Top Header Bar */}
-        <header className="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between shrink-0 sticky top-0 z-20">
-          <div className="relative w-96">
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Tìm kiếm sản phẩm, đơn hàng, nhật ký kiểm tra..."
-            className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-700 pl-10 pr-4 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white transition-all placeholder-slate-400"
-            />
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-          </div>
-
-          <div className="flex items-center gap-5">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-600">
-              <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              Hệ Thống Hoạt Động Bình Thường
-            </div>
-
-            {/* Nút Làm Mới Dữ Liệu Gọi API */}
-            <button
-              onClick={fetchProductsFromApi}
-              title="Làm mới dữ liệu từ API"
-              className="p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-blue-600' : ''}`} />
-            </button>
-
-            <button className="relative p-2 text-slate-500 hover:text-slate-700 hover:bg-slate-100 rounded-xl transition-colors">
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500" />
-            </button>
-
-            <div className="flex items-center gap-3 pl-3 border-l border-slate-200">
-              <div className="w-8 h-8 rounded-full bg-blue-100 border border-blue-200 flex items-center justify-center text-blue-700 font-bold text-xs">
-                QT
-              </div>
-              <div>
-                <div className="text-xs font-bold text-slate-800 leading-tight">Quản Trị Viên Hệ Thống</div>
-                <div className="text-xs font-bold text-blue-600">QUẢN TRỊ VIÊN</div>
-              </div>
-            </div>
-          </div>
-        </header>
+    <div className="admin-page-root admin-inventory-page admin-products-page">
+      <div className="min-w-0">
 
         {/* Content Body */}
-        <main className="p-8 space-y-6">
+        <main className="admin-page-content space-y-6">
           {/* Toast thông báo API */}
           {apiNotice && (
             <div
@@ -851,7 +713,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
             </div>
 
             {/* Thanh Tìm Kiếm & Lọc Nhanh */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="admin-product-filters">
               {/* Ô Nhập Tìm Kiếm */}
               <div className="relative lg:col-span-1">
                 <input
@@ -917,7 +779,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
 
             {/* Bảng Danh Sách Sản Phẩm */}
             <div className="overflow-x-auto pt-2">
-              <table className="w-full text-left text-xs text-slate-600 border-collapse">
+              <table className="admin-product-table w-full text-left text-slate-600 border-collapse">
                 <thead>
                   <tr className="border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
                     <th className="py-3 px-3 w-8">
@@ -960,7 +822,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
 
                         {/* Hình ảnh */}
                         <td className="py-4 px-3">
-                          <div className="w-12 h-12 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
+                          <div className="w-16 h-16 rounded-xl bg-slate-100 border border-slate-200 overflow-hidden shrink-0 flex items-center justify-center">
                             <img
                               src={item.image}
                               alt={item.name}
@@ -1159,15 +1021,6 @@ export default function AdminProductManagementPage({ onNavigate }) {
           </div>
 
           {/* Chân Trang */}
-          <footer className="pt-6 border-t border-slate-200/80 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div>
-              Hệ Thống Quản Trị ApexSport • Phiên bản 4.18.2 • <span className="text-emerald-600 font-bold">Hệ Thống Ổn Định #8921-a</span>
-            </div>
-            <div className="flex items-center gap-4">
-              <span>Bảo mật chuẩn an toàn điện tử PCI-DSS</span>
-              <span>© 2026 ApexSport. Bản quyền đã được bảo lưu.</span>
-            </div>
-          </footer>
         </main>
       </div>
 
@@ -1191,17 +1044,13 @@ export default function AdminProductManagementPage({ onNavigate }) {
               </h3>
             </div>
 
-<<<<<<< HEAD
             {apiNotice?.type === 'error' && (
-              <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
                 {apiNotice.text}
               </div>
             )}
 
-            <form onSubmit={handleSaveProduct} className="space-y-4 text-xs">
-=======
             <form onSubmit={handleSaveProduct} className="space-y-4 text-sm">
->>>>>>> origin/phuc
               <div>
                 <label className="block text-slate-700 font-bold mb-1">Tên sản phẩm *</label>
                 <input
@@ -1221,25 +1070,14 @@ export default function AdminProductManagementPage({ onNavigate }) {
                     type="text"
                     value={formData.brand}
                     onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-<<<<<<< HEAD
                     placeholder="Ví dụ: Nike, ApexPro, Puma..."
-                    className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
+                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
                   />
-=======
-                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
-                  >
-                    <option value="ApexPro">ApexPro</option>
-                    <option value="Nike Performance">Nike Performance</option>
-                    <option value="AeroRace Lab">AeroRace Lab</option>
-                    <option value="Kinetic Elite">Kinetic Elite</option>
-                  </select>
->>>>>>> origin/phuc
                 </div>
 
                 <div>
                   <label className="block text-slate-700 font-bold mb-1">Danh mục con *</label>
                   <select
-<<<<<<< HEAD
                     value={formData.subCategoryId}
                     onChange={(e) => {
                       const subCategoryId = e.target.value;
@@ -1248,12 +1086,7 @@ export default function AdminProductManagementPage({ onNavigate }) {
                       );
                       setFormData({ ...formData, subCategoryId, categoryName: parent?.name || '' });
                     }}
-                    className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
-=======
-                    value={formData.categoryName}
-                    onChange={(e) => setFormData({ ...formData, categoryName: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
->>>>>>> origin/phuc
+                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
                   >
                     <option value="">-- Chọn danh mục con --</option>
                     {categoriesList.length > 0 ? (
@@ -1287,13 +1120,8 @@ export default function AdminProductManagementPage({ onNavigate }) {
                     required
                     value={formData.price}
                     onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-<<<<<<< HEAD
                     placeholder="1.990.000"
                     className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-900 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
-=======
-                    placeholder="275.00"
-                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-900 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
->>>>>>> origin/phuc
                   />
                 </div>
 
@@ -1323,20 +1151,6 @@ export default function AdminProductManagementPage({ onNavigate }) {
                     <option value="OUT_OF_STOCK">Hết hàng</option>
                   </select>
                 </div>
-<<<<<<< HEAD
-=======
-
-                <div>
-                  <label className="block text-slate-700 font-bold mb-1">Kho lưu trữ</label>
-                  <input
-                    type="text"
-                    value={formData.warehouse}
-                    onChange={(e) => setFormData({ ...formData, warehouse: e.target.value })}
-                    placeholder="Kho Trung Tâm Hà Nội"
-                    className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
-                  />
-                </div>
->>>>>>> origin/phuc
               </div>
 
               <div>
@@ -1355,20 +1169,12 @@ export default function AdminProductManagementPage({ onNavigate }) {
                   Ảnh sản phẩm {isEditing ? '(chọn ảnh mới để thay ảnh hiện tại)' : '(bắt buộc, tối đa 6 ảnh)'}
                 </label>
                 <input
-<<<<<<< HEAD
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
                   multiple
                   required={!isEditing}
                   onChange={handleProductImagesChange}
-                  className="w-full bg-slate-50 border border-slate-200 text-xs text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
-=======
-                  type="text"
-                  value={formData.image}
-                  onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                  placeholder="https://images.unsplash.com/..."
-                  className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
->>>>>>> origin/phuc
+                  className="w-full bg-slate-50 border border-slate-200 text-sm text-slate-800 px-3 py-2 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
                 />
                 <p className="mt-1 text-[11px] text-slate-500">Chấp nhận PNG, JPEG, WEBP; tối đa 2 MB mỗi ảnh.</p>
                 {formData.images.length > 0 && (

@@ -11,11 +11,18 @@ import ProductDetailPage from './pages/ProductDetailPage/ProductDetailPage';
 import AdminDashboardPage from './components/pages/AdminDashboardPage/AdminDashboardPage';
 import AdminProductManagementPage from './components/pages/AdminProductManagementPage/AdminProductManagementPage';
 import AdminCategoryManagementPage from './components/pages/AdminCategoryManagementPage/AdminCategoryManagementPage';
+import AdminReviewModerationPage from './components/pages/AdminReviewModerationPage/AdminReviewModerationPage';
 import AdminCouponManagementPage from './components/pages/AdminCouponManagementPage/AdminCouponManagementPage';
 import AdminAccountAccessPage from './components/pages/AdminAccountAccessPage/AdminAccountAccessPage';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import CartPage from './pages/CartPage/CartPage';
+import OrdersPage from './pages/OrdersPage/OrdersPage';
+import OrderDetailPage from './pages/OrdersPage/OrderDetailPage';
+import PaymentReturnPage from './pages/OrdersPage/PaymentReturnPage';
+import ChatPage, { FloatingChat } from './pages/ChatPage/ChatPage';
+import AdminCommerceNav, { adminLinks } from './components/AdminCommerceNav';
+import './components/AdminLayout.css';
 
 function StoreLayout() {
   return <><Header /><Outlet /><Footer /></>;
@@ -40,21 +47,25 @@ function GuestRoute() {
 function AdminLayout() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const location = useLocation();
+  const section = adminLinks.find(item => item.to !== '/admin' && location.pathname.startsWith(item.to))?.title || (location.pathname === '/admin/accounts' ? 'Quyền & khóa tài khoản' : 'Bảng điều khiển');
   const [error, setError] = useState('');
   const handleLogout = async () => {
     try { await signOut(); navigate('/login', { replace: true }); }
     catch { setError('Đã đăng xuất trên trình duyệt này. Không thể xác nhận thu hồi phiên trên máy chủ.'); }
   };
-  return <>{pathname !== '/admin/reviews' && <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900 px-6 py-3 text-sm text-white">
-    <Link to="/">← Về cửa hàng</Link><span>Quản trị viên: {user.fullName || user.email}</span>
+  return <div className="admin-shell"><div className="admin-utility-bar">
+    <Link to="/">← Về cửa hàng</Link><span>ApexSport · Trang quản trị</span>
     <button onClick={handleLogout}>Đăng xuất</button>{error && <p role="alert">{error}</p>}
-  </div>}<Outlet /></>;
+  </div><div className="admin-layout"><AdminCommerceNav /><div className="admin-workspace">
+    <header className="admin-topbar"><span className="admin-section">Quản trị <span>/</span> <strong>{section}</strong></span>
+      <div className="admin-operator"><span className="admin-avatar">QT</span><div><strong>{user.fullName || user.email}</strong><small>QUẢN TRỊ VIÊN</small></div></div>
+    </header><Outlet /><footer className="admin-footer">ApexSport · Hệ thống quản trị cửa hàng</footer>
+  </div></div></div>;
 }
 
 function AdminPage({ page: Page }) {
-  const navigate = useNavigate();
-  return <Page onNavigate={(id) => navigate(id === 'dashboard' ? '/admin' : `/admin/${id}`)} />;
+  return <Page />;
 }
 
 function MessagePage({ title, children }) {
@@ -62,7 +73,7 @@ function MessagePage({ title, children }) {
 }
 
 export default function App() {
-  return <Routes>
+  return <><Routes>
     <Route element={<StoreLayout />}>
       <Route index element={<HomePage />} />
       <Route path="cart" element={<CartPage />} />
@@ -74,6 +85,15 @@ export default function App() {
       </Route>
       <Route path="forbidden" element={<MessagePage title="Bạn không có quyền truy cập">Trang này chỉ dành cho quản trị viên.</MessagePage>} />
       <Route path="*" element={<MessagePage title="Không tìm thấy trang">Đường dẫn không tồn tại.</MessagePage>} />
+      <Route path="chat" element={<ChatPage />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path="orders" element={<OrdersPage />} />
+        <Route path="orders/:id" element={<OrderDetailPage />} />
+        <Route path="checkout" element={<CartPage />} />
+        <Route path="payments/return" element={<PaymentReturnPage />} />
+        <Route path="payments/vnpay/return" element={<PaymentReturnPage />} />
+        <Route path="payment/return" element={<PaymentReturnPage />} />
+      </Route>
     </Route>
 
     <Route path="catalog" element={<ProductCatalogPage />} />
@@ -88,9 +108,12 @@ export default function App() {
         <Route path="products" element={<AdminPage page={AdminProductManagementPage} />} />
         <Route path="categories" element={<AdminPage page={AdminCategoryManagementPage} />} />
         <Route path="coupons" element={<AdminPage page={AdminCouponManagementPage} />} />
+        <Route path="reviews" element={<AdminPage page={AdminReviewModerationPage} />} />
+        <Route path="orders" element={<OrdersPage admin />} />
+        <Route path="orders/:id" element={<OrderDetailPage admin />} />
         <Route path="access" element={<AdminPage page={AdminAccountAccessPage} />} />
-        <Route path="accounts" element={<AdminPage page={AdminAccountAccessPage} />} />
+        <Route path="accounts" element={<Navigate to="/admin/access" replace />} />
       </Route>
     </Route>
-  </Routes>;
+  </Routes><FloatingChat /></>;
 }

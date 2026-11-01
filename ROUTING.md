@@ -30,8 +30,6 @@ Danh sách đánh giá công khai và thống kê được tải từ `GET /api/
 
 ## Kiểm tra
 
-Chạy `npm run build`, sau đó `npm run test:router`. Bài kiểm tra mở Chromium ở chế độ headless và giả lập API theo cấu trúc backend để kiểm tra router, quyền, đăng xuất, khôi phục/làm mới phiên, gửi đánh giá, ẩn/hiện review và liên kết trang chủ. Bài kiểm tra không thay thế kiểm thử với backend và dịch vụ email thật.
-
-Trên Windows, script tự tìm Edge hoặc Chrome. Có thể đặt biến môi trường `CHROME_PATH` trỏ tới trình duyệt Chromium khác. Các cổng `5181` và `9243` cần trống. Script dùng hồ sơ trình duyệt tạm và xóa sau khi chạy.
+Chạy `npm run build` để kiểm tra bản build frontend. Kiểm tra các luồng chức năng bằng trình duyệt với backend đã cấu hình.
 
 Khi phát hành, cấu hình máy chủ trả về `index.html` cho các đường dẫn frontend để tải lại URL trực tiếp vẫn hoạt động. Khi API ở máy chủ khác, đặt `VITE_API_BASE_URL` trước khi build; môi trường dev hiện dùng proxy `/api` tới `http://localhost:8080`.

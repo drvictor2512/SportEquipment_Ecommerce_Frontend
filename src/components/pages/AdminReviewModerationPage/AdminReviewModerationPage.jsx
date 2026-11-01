@@ -1,16 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Activity,
   AlertTriangle,
-  Archive,
   BadgeCheck,
-  Bell,
   Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   CircleHelp,
-  Database,
   Download,
   Eye,
   EyeOff,
@@ -21,28 +17,14 @@ import {
   Shield,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   Star,
-  UserCircle,
-  X,
+  X
 } from 'lucide-react';
 import { getAdminReviews, hideAdminReview, unhideAdminReview } from '../../../api/reviewApi';
 import './AdminReviewModerationPage.css';
 
 const PAGE_SIZE = 20;
 
-const menuItems = [
-  { label: 'Bảng điều khiển', icon: Activity, id: 'dashboard' },
-  { label: 'Sản phẩm', icon: ShoppingBag, id: 'products' },
-  { label: 'Danh mục', icon: Archive, id: 'categories' },
-  { label: 'Mã giảm giá', icon: BadgeCheck },
-  { label: 'Đơn hàng', icon: ShoppingBag },
-  { label: 'Đối soát thanh toán', icon: Database },
-  { label: 'Kiểm duyệt đánh giá', icon: MessageSquareText, id: 'reviews' },
-  { label: 'Nhật ký hệ thống', icon: ShieldCheck },
-  { label: 'Dọn dẹp đa phương tiện', icon: Sparkles },
-  { label: 'Quyền truy cập', icon: UserCircle },
-];
 
 function getPayload(response) {
   return response.data?.data ?? response.data;
@@ -135,7 +117,7 @@ function MetricCard({ label, value, detail, icon: Icon, tone, note }) {
   );
 }
 
-export default function AdminReviewModerationPage({ onNavigate }) {
+export default function AdminReviewModerationPage() {
   const [reviews, setReviews] = useState([]);
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState('all');
@@ -283,38 +265,8 @@ export default function AdminReviewModerationPage({ onNavigate }) {
 
   return (
     <div className="moderation-app">
-      <aside className="moderation-sidebar">
-        <div className="moderation-brand">
-          <span className="brand-mark">A</span>
-          <span className="brand-name">ApexSport</span>
-          <span className="brand-tag">QUẢN TRỊ<br />VIÊN</span>
-        </div>
-        <nav className="moderation-nav" aria-label="Điều hướng quản trị">
-          {menuItems.map(({ label, icon: Icon, id }) => (
-            <button
-              className={`moderation-nav-link ${id === 'reviews' ? 'active' : ''}`}
-              key={label}
-              onClick={() => id && onNavigate?.(id)}
-              disabled={!id}
-              aria-current={id === 'reviews' ? 'page' : undefined}
-              title={id ? undefined : `${label} chưa khả dụng`}
-            >
-              <Icon size={17} /><span>{label}</span>
-            </button>
-          ))}
-        </nav>
-        <div className="moderation-server"><Database size={16} /><span>Cụm máy chủ EU-Central</span><i /></div>
-      </aside>
-
-      <main className="moderation-main">
-        <header className="moderation-topbar">
-          <label className="global-search"><Search size={17} /><input placeholder="Tìm kiếm sản phẩm, đơn hàng, nhật ký..." /></label>
-          <div className="system-state"><i /> Hệ thống bình thường</div>
-          <button className="icon-button" aria-label="Thông báo"><Bell size={18} /><i /></button>
-          <div className="operator"><span>Quản trị viên<small>QUẢN TRỊ</small></span><UserCircle size={29} /></div>
-        </header>
-
-        <div className="moderation-content">
+<main className="moderation-main">
+<div className="moderation-content">
           <div className="moderation-breadcrumb">QUẢN TRỊ <span>›</span> NỘI DUNG &amp; CHẤT LƯỢNG <span>›</span> <b>KIỂM DUYỆT ĐÁNH GIÁ</b></div>
           <section className="moderation-title-row">
             <div>
@@ -339,6 +291,7 @@ export default function AdminReviewModerationPage({ onNavigate }) {
           <div className="moderation-columns">
             <section className="review-list-column">
               <div className="review-toolbar">
+                <div className="review-filter-controls">
                 <label className="review-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tìm trong trang đang tải: mã, sản phẩm, nội dung..." /></label>
                 <label className="bulk-select">
                   <Check size={16} />
@@ -355,14 +308,15 @@ export default function AdminReviewModerationPage({ onNavigate }) {
                   <option value="all">Tất cả số sao</option>
                   {[5, 4, 3, 2, 1].map((value) => <option value={value} key={value}>{value} sao</option>)}
                 </select><ChevronDown size={16} /></label>
-                <div className="review-tabs" role="tablist" aria-label="Lọc trạng thái đánh giá">
+                </div>
+                <div className="review-tabs" role="group" aria-label="Lọc trạng thái đánh giá">
                   {[
                     ['all', 'Tất cả', statistics.total],
                     ['visible', 'Đang hiển thị', statistics.visible],
                     ['hidden', 'Đã ẩn', statistics.hidden],
                   ].map(([id, label, count]) => (
-                    <button key={id} role="tab" aria-selected={activeTab === id} className={activeTab === id ? 'selected' : ''} onClick={() => { setActiveTab(id); setPage(0); }}>
-                      {label} <small>{count === null ? '—' : formatCount(count)}</small>
+                    <button key={id} aria-pressed={activeTab === id} className={activeTab === id ? 'selected' : ''} onClick={() => { setActiveTab(id); setPage(0); }}>
+                      <span>{label}</span><small>{count === null ? '—' : formatCount(count)}</small>
                     </button>
                   ))}
                 </div>
@@ -373,10 +327,9 @@ export default function AdminReviewModerationPage({ onNavigate }) {
                   : !error && filteredReviews.length ? filteredReviews.map((review) => (
                     <article className={`review-card ${review.status === 'HIDDEN' ? 'is-hidden' : ''}`} key={review.id}>
                       <header className="review-product">
-                        <span className="product-thumb"><ShoppingBag size={22} /></span>
-                        <div className="product-name"><small>SẢN PHẨM {review.productId ? `• MÃ: ${review.productId}` : ''}</small><h2>{review.productName}</h2></div>
                         <label className="select-review"><input type="checkbox" checked={selected.includes(review.id)} onChange={(event) => setSelected((current) => event.target.checked ? [...current, review.id] : current.filter((id) => id !== review.id))} aria-label={`Chọn đánh giá ${review.id}`} /></label>
-                        <span className="revision-tag">{review.id ? `Mã: ${review.id}` : 'Không có mã'}<br />Phiên bản: {review.version ?? '—'}</span>
+                        <span className="product-thumb"><ShoppingBag size={22} /></span>
+                        <div className="product-name"><small>SẢN PHẨM</small><h2>{review.productName}</h2>{review.productId && <span className="review-product-id" title={review.productId}>Mã sản phẩm: {review.productId}</span>}</div>
                         <span className={`visibility-tag ${review.status.toLowerCase()}`}>
                           {review.status === 'VISIBLE' ? <><Eye size={15} /> ĐANG HIỂN THỊ</> : <><EyeOff size={15} /> ĐÃ ẨN</>}
                         </span>
@@ -385,9 +338,9 @@ export default function AdminReviewModerationPage({ onNavigate }) {
                         <div className="review-author">
                           <span className="author-avatar">{review.verifiedPurchase === true ? <BadgeCheck size={19} /> : 'ĐG'}</span>
                           <div className="author-info">
-                            <strong>{review.verifiedPurchase === true ? 'Người mua đã xác thực' : 'Thông tin người mua không được cung cấp'}</strong>
+                            <strong>{review.verifiedPurchase === true ? 'Người mua đã xác thực' : 'Người đánh giá'}</strong>
                             {review.verifiedPurchase === true && <span className="verified"><BadgeCheck size={14} /> ĐÃ XÁC THỰC MUA HÀNG</span>}
-                            <small>Gửi lúc {formatDate(review.createdAt)}{review.verifiedPurchase !== true ? ' • Không suy diễn trạng thái mua hàng' : ''}</small>
+                            <small>Gửi lúc {formatDate(review.createdAt)}</small>
                           </div>
                           <Rating value={review.rating} />
                         </div>
@@ -395,19 +348,18 @@ export default function AdminReviewModerationPage({ onNavigate }) {
                         <p className="review-copy">{review.comment || 'Khách hàng không để lại nội dung.'}</p>
                         {review.deleted && <p className="deleted-note"><AlertTriangle size={15} /> Đánh giá đã bị xóa; không thể khôi phục hoặc kiểm duyệt.</p>}
                         <footer className="review-actions">
-                          <span><MessageSquareText size={15} /> Mã đánh giá: <b>{review.id || '—'}</b></span>
-                          <i>•</i><span><Flag size={15} /> {review.deleted ? 'Đã xóa' : review.status === 'VISIBLE' ? 'Đang công khai' : 'Đang ẩn'}</span>
+                          <div className="review-reference"><span><MessageSquareText size={15} /> Mã đánh giá</span><b title={review.id}>{review.id || '—'}</b><span><Flag size={15} /> {review.deleted ? 'Đã xóa' : review.status === 'VISIBLE' ? 'Đang công khai' : 'Đang ẩn'}</span></div>
                           <div className="review-action-buttons">
                             {!review.deleted && (
                               <>
-                                <button
+                                <label className="review-visibility-control"><button
                                   className={`visibility-toggle ${review.status === 'VISIBLE' ? 'on' : ''}`}
                                   role="switch"
                                   aria-checked={review.status === 'VISIBLE'}
                                   aria-label={`${review.status === 'VISIBLE' ? 'Ẩn' : 'Hiện'} đánh giá ${review.id}`}
                                   onClick={() => openReasonDialog([review], review.status === 'VISIBLE' ? 'HIDDEN' : 'VISIBLE')}
                                 ><i /></button>
-                                <span className="store-label">Hiển thị công khai</span>
+                                <span className="store-label">{review.status === 'VISIBLE' ? 'Hiển thị công khai' : 'Đang ẩn'}</span></label>
                                 <button className="moderate-action" onClick={() => openReasonDialog([review], review.status === 'VISIBLE' ? 'HIDDEN' : 'VISIBLE')}>
                                   {review.status === 'VISIBLE' ? <><EyeOff size={15} /> Ẩn đánh giá</> : <><Eye size={15} /> Hiện đánh giá</>}
                                 </button>
@@ -432,19 +384,18 @@ export default function AdminReviewModerationPage({ onNavigate }) {
             <aside className="moderation-rail">
               <section className="rail-card policy-card">
                 <div className="rail-heading"><Shield size={21} /><h2>Nguyên tắc kiểm duyệt</h2></div>
-                <small className="rail-subtitle">THAO TÁC ĐƯỢC GHI NHẬT KÝ TẠI BACKEND</small>
+                <small className="rail-subtitle">QUẢN LÝ NỘI DUNG HIỂN THỊ</small>
                 <ul className="policy-list">
-                  <li><ShieldCheck size={17} /><p><b>Ẩn đánh giá:</b> cần nhập phiên bản và lý do; trạng thái và nhật ký được cập nhật cùng giao dịch.</p></li>
-                  <li><LockKeyhole size={17} /><p><b>Hiện đánh giá:</b> chỉ áp dụng cho đánh giá đang ẩn; cần phiên bản và lý do.</p></li>
+                  <li><ShieldCheck size={17} /><p><b>Ẩn đánh giá:</b> nhập lý do khi nội dung không phù hợp.</p></li>
+                  <li><LockKeyhole size={17} /><p><b>Hiện đánh giá:</b> hiện lại nội dung đã được kiểm tra, kèm lý do.</p></li>
                   <li className="danger"><AlertTriangle size={17} /><p><b>Đánh giá đã xóa:</b> không thể khôi phục hoặc thay đổi trạng thái từ màn hình này.</p></li>
-                  <li><BadgeCheck size={17} /><p><b>Xác thực mua hàng:</b> chỉ hiển thị khi API xác nhận rõ; không suy diễn review cũ là đã xác thực.</p></li>
+                  <li><BadgeCheck size={17} /><p><b>Xác thực mua hàng:</b> nhãn xác thực được hiển thị cho đánh giá của người đã mua hàng.</p></li>
                 </ul>
                 <div className="agent-status"><span><b>TRẠNG THÁI DỮ LIỆU</b><small>{loading ? 'Đang đồng bộ với máy chủ' : error ? 'Có lỗi khi đồng bộ' : 'Đã tải từ máy chủ'}</small></span><strong>{loading ? 'ĐANG TẢI' : error ? 'LỖI' : 'ĐÃ ĐỒNG BỘ'}</strong></div>
               </section>
             </aside>
           </div>
         </div>
-        <footer className="moderation-footer"><span>ApexSport • Bảng điều khiển quản trị</span><span><LockKeyhole size={15} /> Thao tác kiểm duyệt do máy chủ xác thực</span><span>Quản lý đánh giá sản phẩm</span></footer>
       </main>
 
       {reasonDialog && <div className="reason-overlay" role="presentation">
