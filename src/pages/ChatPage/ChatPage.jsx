@@ -51,7 +51,7 @@ function ChatWorkspace({ user, compact = false }) {
   const scrollToEnd = useRef(true);
   const textarea = useRef(null);
 
-  const loadHistory = useCallback(async (nextPage = 0, signal, reply) => {
+  const loadHistory = useCallback(async (nextPage = 0, signal) => {
     if (!user) return;
     setHistoryBusy(true); setHistoryError('');
     try {
@@ -60,10 +60,6 @@ function ChatWorkspace({ user, compact = false }) {
       if (!Array.isArray(data?.content)) throw new Error('Lịch sử trò chuyện không hợp lệ.');
       if (!alive.current || signal?.aborted) return;
       const list = [...data.content].reverse();
-      if (reply) {
-        const answer = list.findLast(turn => turn.sender === 'ASSISTANT' && turn.message === reply.reply);
-        if (answer) answer.products = reply.products;
-      }
       setMessages(current => nextPage === 0 ? list : [...list, ...current].filter((turn, index, all) => all.findIndex(other => other.id === turn.id) === index));
       setPage(nextPage); setMore(nextPage + 1 < data.totalPages);
     } catch (error) {
@@ -97,7 +93,7 @@ function ChatWorkspace({ user, compact = false }) {
       const next = [...messages, { id: `${turnId}-0`, sender: 'USER', message: question, createdAt: time },
         { id: `${turnId}-1`, sender: 'ASSISTANT', message: answer.reply, createdAt: time, products: answer.products || [] }];
       setMessages(next); setInput(''); setPendingQuestion('');
-      if (user) await loadHistory(0, controller.current.signal, answer);
+      if (user) await loadHistory(0, controller.current.signal);
       else {
         try { saveGuestChat(next); setStorageError(''); }
         catch { setStorageError('Trình duyệt chưa lưu được lịch sử. Cuộc trò chuyện hiện tại vẫn hiển thị trong trang này.'); }

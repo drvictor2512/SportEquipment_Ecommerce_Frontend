@@ -70,7 +70,6 @@ export default function Header({ searchValue = '', onSearchChange, onSearchClear
       {/* Menu Sản phẩm, Danh mục, Quản trị có hiệu ứng hiện ô khi hover */}
       <nav className="flex flex-wrap items-center gap-2 text-base font-semibold text-slate-600">
         <Link to="/catalog" className="rounded-lg px-3 py-1.5 transition-colors hover:bg-slate-100 hover:text-slate-900">Sản phẩm</Link>
-        <Link to="/catalog#categories" className="rounded-lg px-3 py-1.5 transition-colors hover:bg-slate-100 hover:text-slate-900">Danh mục</Link>
         <Link to="/chat" className="rounded-lg px-3 py-1.5 transition-colors hover:bg-blue-50 hover:text-blue-700">AI tư vấn</Link>
         {user && <Link to="/orders" className="rounded-lg px-3 py-1.5 transition-colors hover:bg-slate-100 hover:text-slate-900">Đơn mua</Link>}
         {isAdmin && <Link to="/admin" className="rounded-lg px-3 py-1.5 text-blue-600 transition-colors hover:bg-blue-50 hover:text-blue-700">Quản trị</Link>}

@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { getMyOrders } from '../../../api/orderApi';
 import { createProductReview, getMyReviews, updateMyReview, deleteMyReview } from '../../../api/reviewApi';
 import { apiError } from '../../../utils/apiError';
+import { useAuth } from '../../../auth/useAuth';
+import { reviewAuthorName } from '../../../utils/reviewAuthor';
 import '../../../components/Commerce.css';
 
 async function allPages(fetchPage, params, signal) {
@@ -18,6 +20,7 @@ async function allPages(fetchPage, params, signal) {
 }
 
 export default function ReviewForm({ productId, authenticated = false, onReviewChanged }) {
+  const { user } = useAuth();
   const [orders, setOrders] = useState([]);
   const [mine, setMine] = useState([]);
   const [orderId, setOrderId] = useState('');
@@ -97,7 +100,7 @@ export default function ReviewForm({ productId, authenticated = false, onReviewC
       {!loading && !loadError && !orders.length && !editing && <p className="commerce-alert" style={{ marginTop: 20 }}>Bạn chưa có đơn hàng đủ điều kiện chưa được đánh giá cho sản phẩm này.</p>}
       {mine.length > 0 && <div style={{ marginTop: 30 }}><h2>Đánh giá của bạn</h2>{mine.map(review => <article className="review-owner-card" key={review.id}>
         <div className="commerce-line"><strong>{'★'.repeat(review.rating)} · {review.rating}/5</strong><span className="commerce-pill">{review.deletedAt ? 'Đã xóa' : review.status === 'HIDDEN' ? 'Đang ẩn' : 'Đang hiển thị'}</span></div>
-        <p className="commerce-muted">Đơn: {review.orderId}</p><p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', margin: '12px 0' }}>{review.comment || 'Không có nội dung.'}</p>
+        <p className="commerce-muted" style={{ overflowWrap: 'anywhere' }}>Người đánh giá: <strong>{reviewAuthorName(review, user)}</strong></p><p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', margin: '12px 0' }}>{review.comment || 'Không có nội dung.'}</p>
         {review.status === 'HIDDEN' && !review.deletedAt && <p className="commerce-muted">Sửa nội dung không tự hiện lại đánh giá đang bị ẩn.</p>}
         {!review.deletedAt && <div className="commerce-actions"><button type="button" className="commerce-button" disabled={busy || review.version == null} onClick={() => { setEditing(review); setRating(review.rating); setComment(review.comment || ''); setError(''); setSuccess(''); }}>Sửa đánh giá</button><button type="button" className="commerce-button danger" disabled={busy || review.version == null} onClick={() => setDeleting(review)}>Xóa đánh giá</button></div>}
       </article>)}</div>}

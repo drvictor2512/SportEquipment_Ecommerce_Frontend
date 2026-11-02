@@ -21,6 +21,7 @@ import {
   X
 } from 'lucide-react';
 import { getAdminReviews, hideAdminReview, unhideAdminReview } from '../../../api/reviewApi';
+import { reviewAuthorName, reviewAuthorInitials } from '../../../utils/reviewAuthor';
 import './AdminReviewModerationPage.css';
 
 const PAGE_SIZE = 20;
@@ -336,9 +337,9 @@ export default function AdminReviewModerationPage() {
                       </header>
                       <div className="review-body">
                         <div className="review-author">
-                          <span className="author-avatar">{review.verifiedPurchase === true ? <BadgeCheck size={19} /> : 'ĐG'}</span>
+                          <span className="author-avatar">{reviewAuthorInitials(reviewAuthorName(review))}</span>
                           <div className="author-info">
-                            <strong>{review.verifiedPurchase === true ? 'Người mua đã xác thực' : 'Người đánh giá'}</strong>
+                            <strong>{reviewAuthorName(review)}</strong>
                             {review.verifiedPurchase === true && <span className="verified"><BadgeCheck size={14} /> ĐÃ XÁC THỰC MUA HÀNG</span>}
                             <small>Gửi lúc {formatDate(review.createdAt)}</small>
                           </div>

@@ -1,3 +1,5 @@
+import { reviewAuthorName, reviewAuthorInitials } from '../../../utils/reviewAuthor';
+
 function getReviewText(review) {
     const comment = review.comment || '';
     const [headline, ...bodyParts] = comment.split(/\r?\n\r?\n/);
@@ -38,6 +40,7 @@ export default function ReviewList({
                 </div>
             ) : serverReviews.map((review) => {
                 const id = review.id;
+                const authorName = reviewAuthorName(review);
                 const { title, content } = getReviewText(review);
                 const date = review.createdAt
                     ? new Date(review.createdAt).toLocaleDateString('vi-VN')
@@ -51,11 +54,11 @@ export default function ReviewList({
                         <div className="flex items-start justify-between gap-4">
                             <div className="flex min-w-0 items-center gap-3">
                                 <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-extrabold text-blue-700">
-                                    KH
+                                    {reviewAuthorInitials(authorName)}
                                 </div>
                                 <div className="min-w-0">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <span className="text-sm font-extrabold text-slate-900">Khách hàng</span>
+                                        <span className="text-sm font-extrabold text-slate-900" style={{ overflowWrap: 'anywhere' }}>{authorName}</span>
                                         {review.verifiedPurchase === true && (
                                             <span className="flex items-center gap-1 text-sm font-semibold text-emerald-700">
                                                 <svg className="h-5 w-5 fill-emerald-600" viewBox="0 0 20 20" aria-hidden="true">
