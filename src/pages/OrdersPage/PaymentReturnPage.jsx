@@ -12,7 +12,7 @@ export default function PaymentReturnPage() {
   const [params] = useSearchParams();
   const { user } = useAuth();
   let lastPayment;
-  try { lastPayment = JSON.parse(sessionStorage.getItem(`checkout-result:${user.id}`))?.payment?.id; } catch { /* No checkout in this tab. */ }
+  try { lastPayment = JSON.parse(sessionStorage.getItem(`checkout-result:${user?.id}`))?.payment?.id; } catch { /* No checkout in this tab. */ }
   const id = params.get('vnp_TxnRef') || params.get('paymentId') || lastPayment || '';
   return <PaymentResult key={id} id={id} />;
 }

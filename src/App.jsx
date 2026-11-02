@@ -86,13 +86,15 @@ export default function App() {
       <Route path="forbidden" element={<MessagePage title="Bạn không có quyền truy cập">Trang này chỉ dành cho quản trị viên.</MessagePage>} />
       <Route path="*" element={<MessagePage title="Không tìm thấy trang">Đường dẫn không tồn tại.</MessagePage>} />
       <Route path="chat" element={<ChatPage />} />
+      {/* Payment return URLs phải là public — VNPay redirect về đây sau thanh toán,
+          session cookie có thể không được gửi kịp khi VNPay mở tab/redirect mới. */}
+      <Route path="payments/return" element={<PaymentReturnPage />} />
+      <Route path="payments/vnpay/return" element={<PaymentReturnPage />} />
+      <Route path="payment/return" element={<PaymentReturnPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="orders" element={<OrdersPage />} />
         <Route path="orders/:id" element={<OrderDetailPage />} />
         <Route path="checkout" element={<CartPage />} />
-        <Route path="payments/return" element={<PaymentReturnPage />} />
-        <Route path="payments/vnpay/return" element={<PaymentReturnPage />} />
-        <Route path="payment/return" element={<PaymentReturnPage />} />
       </Route>
     </Route>
 
