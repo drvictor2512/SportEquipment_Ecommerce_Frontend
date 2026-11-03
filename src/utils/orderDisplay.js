@@ -16,7 +16,10 @@ export function nextStatuses(order) {
   const next = { PENDING: ['CONFIRMED'], CONFIRMED: ['SHIPPING'], SHIPPING: ['COMPLETED'] }[order.status] || [];
   return order.paymentMethod === 'COD' && ['PENDING', 'CONFIRMED'].includes(order.status) ? [...next, 'CANCELLED'] : next;
 }
-export const canCancelOrder = order => order?.paymentMethod === 'COD' && order.status === 'PENDING';
+// User có thể hủy: COD PENDING, hoặc VNPay PENDING+UNPAID khi link đã hết hạn (backend kiểm tra lại).
+export const canCancelOrder = (order, payment) =>
+  (order?.paymentMethod === 'COD' && order?.status === 'PENDING') ||
+  (order?.paymentMethod === 'VNPAY' && order?.status === 'PENDING' && order?.paymentStatus === 'UNPAID' && payment?.linkExpired === true);
 
 // The current backend's PaymentService.paymentId maps vnp_<64 hex> to VP<64 hex>.
 // Keep this mapping here until OrderDTO exposes paymentId directly.
@@ -24,7 +27,7 @@ export const paymentIdForOrder = order => order?.paymentMethod === 'VNPAY' && /^
 export function paymentExplanation(payment) {
   if (!payment) return '';
   if (payment.state === 'PENDING') return payment.linkExpired
-    ? 'Liên kết đã hết hạn. Kết quả thanh toán vẫn đang chờ xác nhận; vui lòng kiểm tra lại hoặc liên hệ cửa hàng.'
+    ? 'Liên kết đã hết hạn. Nếu bạn chưa thanh toán, hãy bấm "Hủy đơn hàng" phía trên để hủy và đặt lại đơn mới.'
     : 'Đơn sẽ được xử lý sau khi hệ thống xác nhận đã nhận tiền.';
   if (payment.state === 'REQUIRES_RECONCILIATION') return 'Cửa hàng cần kiểm tra giao dịch này. Vui lòng liên hệ hỗ trợ trước khi thanh toán thêm.';
   if (payment.state === 'REFUND_REQUIRED') return 'Giao dịch cần được cửa hàng xử lý hoàn tiền. Vui lòng liên hệ hỗ trợ.';
