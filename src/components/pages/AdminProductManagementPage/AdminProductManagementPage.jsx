@@ -269,7 +269,7 @@ export default function AdminProductManagementPage() {
             price: Number(p.price) || 0,
             stockQuantity: Number(p.stockQuantity) || 0,
             warehouse: p.warehouse || (p.stockQuantity > 0 ? 'Kho Trung Tâm Hà Nội' : 'Hết Hàng'),
-            status: p.status || (p.stockQuantity === 0 ? 'OUT_OF_STOCK' : 'ACTIVE'),
+            status: (p.deletedAt || p.isDeleted) ? 'INACTIVE' : p.status || (p.stockQuantity === 0 ? 'OUT_OF_STOCK' : 'ACTIVE'),
             image: (p.imageUrls && p.imageUrls[0]) || p.image || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=200&q=80',
             isDeleted: !!p.deletedAt || !!p.isDeleted
           };
@@ -303,7 +303,7 @@ export default function AdminProductManagementPage() {
   // Lọc và Tìm Kiếm
   const filteredProducts = products.filter((item) => {
     if (!includeDeleted && item.isDeleted) return false;
-    if (statusTab !== 'ALL' && item.status !== statusTab) return false;
+    if (statusTab !== 'ALL' && (item.isDeleted || item.status !== statusTab)) return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       const matchName = item.name.toLowerCase().includes(q);
@@ -477,37 +477,28 @@ export default function AdminProductManagementPage() {
     if (!window.confirm(`Bạn có chắc chắn muốn xóa sản phẩm "${prod?.name}" không?`)) return;
 
     try {
-      try {
-        await deleteProduct(id);
-        setApiNotice({ type: 'success', text: `Đã xóa sản phẩm #${id} thành công qua API!` });
-      } catch (apiErr) {
-        console.warn('API deleteProduct fallback:', apiErr.message);
-        setApiNotice({ type: 'info', text: `Đã chuyển sản phẩm #${id} vào trạng thái lưu trữ.` });
-      }
-
+      await deleteProduct(id);
       setProducts((prev) =>
         prev.map((item) => (item.id === id ? { ...item, isDeleted: true, status: 'INACTIVE' } : item))
       );
+      setApiNotice({ type: 'success', text: `Đã xóa sản phẩm “${prod?.name || id}” và ngừng kinh doanh.` });
     } catch (err) {
-      alert(`Lỗi khi xóa: ${err.message}`);
+      setApiNotice({ type: 'error', text: err.response?.data?.message || err.message || 'Không thể xóa sản phẩm. Vui lòng tải lại để kiểm tra.' });
     }
   };
 
   // Khôi phục sản phẩm gọi API
   const handleRestoreProduct = async (id) => {
     try {
-      try {
-        await restoreProduct(id);
-        setApiNotice({ type: 'success', text: `Đã khôi phục sản phẩm #${id} qua API!` });
-      } catch (apiErr) {
-        console.warn('API restoreProduct fallback:', apiErr.message);
-      }
-
+      const response = await restoreProduct(id);
+      const restored = response.data?.data;
+      if (!restored?.id || !restored.status) throw new Error('Chưa nhận được sản phẩm đã khôi phục. Hãy tải lại danh sách để kiểm tra.');
       setProducts((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, isDeleted: false, status: 'ACTIVE' } : item))
+        prev.map((item) => (item.id === id ? { ...item, status: restored.status, deletedAt: restored.deletedAt, isDeleted: !!restored.deletedAt } : item))
       );
+      setApiNotice({ type: 'success', text: 'Đã khôi phục sản phẩm ở trạng thái ngừng kinh doanh. Bạn có thể kiểm tra và mở bán lại.' });
     } catch (err) {
-      alert(`Lỗi khi khôi phục: ${err.message}`);
+      setApiNotice({ type: 'error', text: err.response?.data?.message || err.message || 'Không thể khôi phục sản phẩm.' });
     }
   };
 
@@ -835,6 +826,7 @@ export default function AdminProductManagementPage() {
                         <td className="py-4 px-4 max-w-xs">
                           <div className="font-extrabold text-slate-900 text-sm leading-tight hover:text-blue-600 cursor-pointer">
                             {item.name}
+                            {item.isDeleted && <span className="ml-2 inline-block rounded bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">Đã xóa</span>}
                           </div>
                           <div className="text-xs text-slate-400 mt-1 flex items-center gap-1.5 font-mono">
                             <span>Mã: {item.sku}</span>
