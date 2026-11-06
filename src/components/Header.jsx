@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/useAuth';
 import { getCategoryLabel } from '../utils/categoryLabels';
 import { Handbag, User } from 'lucide-react';
+import DefaultUserAvatar from './DefaultUserAvatar';
 
 export default function Header({ searchValue = '', onSearchChange, onSearchClear, onSearchSubmit, categories = [], onCategorySelect, selectedCategoryId }) {
   const [localSearch, setLocalSearch] = useState('');
@@ -90,7 +91,7 @@ export default function Header({ searchValue = '', onSearchChange, onSearchClear
             className="flex items-center justify-center w-10 h-10 rounded-full bg-slate-100 text-slate-700 transition-colors hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
             aria-label="Tài khoản người dùng"
           >
-            <User className="w-6 h-6" />
+            <DefaultUserAvatar name={user?.fullName} size="md" />
           </button>
 
           {isDropdownOpen && (
@@ -101,6 +102,7 @@ export default function Header({ searchValue = '', onSearchChange, onSearchClear
               </div>
 
               <div className="py-1">
+                <Link to="/profile" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-3 text-base text-slate-700 hover:bg-slate-50">Trang cá nhân của tôi</Link>
                 <Link to="/orders" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-3 text-base text-slate-700 hover:bg-slate-50">Đơn mua của tôi</Link>
                 <Link to="/chat" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-3 text-base text-slate-700 hover:bg-slate-50">Trò chuyện với AI</Link>
                 <button
