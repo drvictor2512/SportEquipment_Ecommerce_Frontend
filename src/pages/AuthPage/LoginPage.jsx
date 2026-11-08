@@ -201,6 +201,7 @@ export default function LoginPage() {
                     </label>
                     <NavLink
                       to="/forgot-password"
+                      state={{ from: location.pathname }}
                       className="text-s font-semibold text-blue-600 hover:text-blue-700 hover:underline"
                     >
                       Quên mật khẩu?

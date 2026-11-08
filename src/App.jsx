@@ -22,6 +22,7 @@ import OrderDetailPage from './pages/OrdersPage/OrderDetailPage';
 import PaymentReturnPage from './pages/OrdersPage/PaymentReturnPage';
 import ChatPage, { FloatingChat } from './pages/ChatPage/ChatPage';
 import AdminCommerceNav, { adminLinks } from './components/AdminCommerceNav';
+import ProfilePage from './pages/UserPage/ProfilePage';
 import './components/AdminLayout.css';
 
 function StoreLayout() {
@@ -77,12 +78,16 @@ export default function App() {
     <Route element={<StoreLayout />}>
       <Route index element={<HomePage />} />
       <Route path="cart" element={<CartPage />} />
+
       <Route element={<GuestRoute />}>
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="register/verify" element={<VerifyOtpPage />} />
-        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+        
       </Route>
+
+      <Route path="forgot-password" element={<ForgotPasswordPage />} />
+
       <Route path="forbidden" element={<MessagePage title="Bạn không có quyền truy cập">Trang này chỉ dành cho quản trị viên.</MessagePage>} />
       <Route path="*" element={<MessagePage title="Không tìm thấy trang">Đường dẫn không tồn tại.</MessagePage>} />
       <Route path="chat" element={<ChatPage />} />
@@ -91,10 +96,12 @@ export default function App() {
       <Route path="payments/return" element={<PaymentReturnPage />} />
       <Route path="payments/vnpay/return" element={<PaymentReturnPage />} />
       <Route path="payment/return" element={<PaymentReturnPage />} />
+
       <Route element={<ProtectedRoute />}>
         <Route path="orders" element={<OrdersPage />} />
         <Route path="orders/:id" element={<OrderDetailPage />} />
         <Route path="checkout" element={<CartPage />} />
+        <Route path="profile" element={<ProfilePage />}/>
       </Route>
     </Route>
 
@@ -103,6 +110,7 @@ export default function App() {
     <Route path="categories" element={<Navigate to="/catalog#categories" replace />} />
     <Route path="product/:id" element={<ProductDetailPage />} />
     <Route path="products/:id" element={<ProductDetailPage />} />
+
     <Route element={<ProtectedRoute adminOnly />}>
       <Route path="admin" element={<AdminLayout />}>
         <Route index element={<AdminPage page={AdminDashboardPage} />} />
