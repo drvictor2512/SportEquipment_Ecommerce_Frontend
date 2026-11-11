@@ -91,7 +91,7 @@ export default function Header({ searchValue = '', onSearchChange, onSearchClear
             className="flex items-center justify-center w-10 h-10 rounded-full bg-slate-100 text-slate-700 transition-colors hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500"
             aria-label="Tài khoản người dùng"
           >
-            <DefaultUserAvatar name={user?.fullName} size="md" />
+            <DefaultUserAvatar name={user?.fullName} src={user?.avatar} size="md" />
           </button>
 
           {isDropdownOpen && (

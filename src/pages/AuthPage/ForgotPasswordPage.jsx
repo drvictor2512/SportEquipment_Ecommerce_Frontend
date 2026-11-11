@@ -1,69 +1,44 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { forgotPassword, resetPassword } from '../../api/authApi';
+import { ArrowRight, Loader2, Mail } from 'lucide-react';
+import { forgotPassword } from '../../api/authApi';
+import { apiError } from '../../utils/apiError';
+import { resendDeadline, RESET_CODE_MESSAGE } from '../../utils/passwordRecovery';
+import PasswordRecoveryLayout from './PasswordRecoveryLayout';
+import useRecoveryCooldown from './useRecoveryCooldown';
 
 export default function ForgotPasswordPage() {
-  const [email, setEmail] = useState('');
-  const [otp, setOtp] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [requested, setRequested] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
-  const navigate = useNavigate();
   const location = useLocation();
-
-  // Handle quay lại
-  const previousPage = location.state?.from;
-  const handleBack = () => {
-      
-      if (previousPage) {
-          navigate(previousPage);
-      } else {
-          navigate('/login');
-      }
-  };
-
-  const requestCode = async () => {
-    const response = await forgotPassword({ email: email.trim() });
-    setMessage(response.data?.message || 'Nếu tài khoản đủ điều kiện, bạn sẽ nhận được email đặt lại mật khẩu.');
-    setRequested(true);
-  };
+  const navigate = useNavigate();
+  const [email, setEmail] = useState(typeof location.state?.email === 'string' ? location.state.email : '');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const submitting = useRef(false);
+  const request = useRef(null);
+  const cooldown = useRecoveryCooldown();
+  useEffect(() => () => request.current?.abort(), []);
   const submit = async (event) => {
     event.preventDefault();
-    setBusy(true); setError(''); setMessage('');
+    if (submitting.current || cooldown.remaining) return;
+    submitting.current = true; setBusy(true); setError('');
+    const controller = new AbortController();
+    request.current = controller;
     try {
-      if (!requested) await requestCode();
-      else {
-        if (newPassword !== confirmPassword) throw new Error('Mật khẩu xác nhận không khớp.');
-        await resetPassword({ email: email.trim(), otp, newPassword, confirmPassword });
-        navigate('/login', { replace: true, state: { message: 'Đặt lại mật khẩu thành công. Vui lòng đăng nhập.' } });
-      }
-    } catch (err) { setError(err.response?.data?.message || err.message || 'Không thể xử lý yêu cầu. Vui lòng thử lại.'); }
-    finally { setBusy(false); }
+      await forgotPassword({ email: email.trim() }, { signal: controller.signal });
+      if (controller.signal.aborted) return;
+      navigate('/reset-password', { state: { email: email.trim(), message: RESET_CODE_MESSAGE, resendAt: Date.now() + 60000 } });
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      setError(apiError(error, 'Không thể gửi yêu cầu. Vui lòng thử lại.'));
+      if (error.response?.status === 429) cooldown.start(resendDeadline(error));
+    } finally { submitting.current = false; setBusy(false); }
   };
-  const inputClass = 'w-full rounded-lg border border-slate-300 px-3 py-2';
-  return <main className="mx-auto my-12 max-w-lg rounded-2xl border border-slate-200 bg-white p-8">
-    <h1 className="mb-3 text-2xl font-bold">Thay đổi mật khẩu</h1><p className="mb-6 text-sm text-slate-500">Nhập email để nhận mã OTP đặt lại mật khẩu.</p>
-    <form onSubmit={submit} className="space-y-4">
-      <label className="block">Địa chỉ email<input className={inputClass} type="email" required value={email} disabled={busy || requested} onChange={(e) => setEmail(e.target.value)} /></label>
-      {requested && <>
-        <label className="block">Mã OTP<input className={inputClass} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={otp} disabled={busy} onChange={(e) => setOtp(e.target.value)} /></label>
-        <label className="block">Mật khẩu mới<input className={inputClass} type="password" autoComplete="new-password" minLength={8} required value={newPassword} disabled={busy} onChange={(e) => setNewPassword(e.target.value)} /></label>
-        <label className="block">Xác nhận mật khẩu<input className={inputClass} type="password" autoComplete="new-password" required value={confirmPassword} disabled={busy} onChange={(e) => setConfirmPassword(e.target.value)} /></label>
-      </>}
-      {message && <p role="status" className="text-sm text-green-700">{message}</p>}
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
-      <button disabled={busy} className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white disabled:opacity-50">{busy ? 'Đang xử lý...' : requested ? 'Đặt lại mật khẩu' : 'Gửi mã OTP'}</button>
-      {requested && <button type="button" disabled={busy} onClick={() => { setRequested(false); setMessage(''); }} className="text-sm text-blue-600">Đổi email hoặc yêu cầu mã mới</button>}
+  return <PasswordRecoveryLayout step={1} title="Quên mật khẩu?" description="Nhập email đăng ký tài khoản ApexSport để yêu cầu mã xác thực đặt lại mật khẩu.">
+    <form onSubmit={submit} className="space-y-5" aria-busy={busy}>
+      <label className="block text-sm font-semibold text-slate-700" htmlFor="recovery-email">Địa chỉ email<div className="relative mt-2"><Mail size={19} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" /><input id="recovery-email" name="email" type="email" autoComplete="email" maxLength={254} required disabled={busy} value={email} onChange={event => { setEmail(event.target.value); setError(''); }} placeholder="tenban@example.com" className="min-h-12 w-full rounded-xl border border-slate-300 bg-white py-3 pl-11 pr-4 text-base outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50" /></div></label>
+      {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</p>}
+      <button type="submit" disabled={busy || cooldown.remaining > 0} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? <><Loader2 size={19} className="animate-spin" /> Đang gửi yêu cầu...</> : cooldown.remaining ? `Thử lại sau ${cooldown.remaining}s` : <>Gửi mã xác thực <ArrowRight size={19} /></>}</button>
     </form>
-      <button
-          type="button"
-          onClick={handleBack}
-          className="mt-6 block text-blue-600 hover:text-blue-800"
-      >
-          Quay lại
-      </button>
-  </main>;
+    <p className="mt-5 text-sm text-slate-500">Đã có mã OTP? <Link to="/reset-password" state={{ email: email.trim() }} className="font-semibold text-blue-600 hover:underline">Đặt lại mật khẩu</Link></p>
+  </PasswordRecoveryLayout>;
 }

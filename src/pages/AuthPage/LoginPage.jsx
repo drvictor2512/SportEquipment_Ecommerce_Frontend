@@ -22,7 +22,7 @@ export default function LoginPage() {
   const { signIn } = useAuth();
 
   // State Form
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(typeof location.state?.email === 'string' ? location.state.email : '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showAlert, setShowAlert] = useState(true);
@@ -43,7 +43,7 @@ export default function LoginPage() {
 
         const from = location.state?.from;
         const safeFrom = typeof from === 'string' && from.startsWith('/') && !from.startsWith('//')
-            && !/^\/(login|register|forgot-password)(\/|\?|$)/.test(from)
+            && !/^\/(login|register|forgot-password|reset-password)(\/|\?|$)/.test(from)
             && (user.role === 'ADMIN' || !/^\/admin(\/|\?|$)/.test(from));
         
         navigate(safeFrom ? from : user.role === 'ADMIN' ? '/admin' : '/', { replace: true });

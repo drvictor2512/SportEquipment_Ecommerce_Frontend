@@ -1,5 +1,8 @@
 
-export default function DefaultUserAvatar({ name, size = 'md' }) {
+import { useState } from 'react';
+
+export default function DefaultUserAvatar({ name, src, size = 'md' }) {
+    const [failedSrc, setFailedSrc] = useState(null);
     const getInitials = (fullName) => {
         if (!fullName?.trim()) return 'U';
 
@@ -45,6 +48,12 @@ export default function DefaultUserAvatar({ name, size = 'md' }) {
         lg: 'w-16 h-16 text-xl',
         xl: 'w-24 h-24 text-3xl'
     };
+
+    if (src && src !== failedSrc) {
+        return <img src={src} alt={name ? `Ảnh đại diện của ${name}` : 'Ảnh đại diện'}
+            className={`${sizes[size]} shrink-0 rounded-full object-cover`}
+            onError={() => setFailedSrc(src)} />;
+    }
 
     return (
         <div

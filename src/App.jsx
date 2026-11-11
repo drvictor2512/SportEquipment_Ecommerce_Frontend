@@ -6,6 +6,7 @@ import LoginPage from './pages/AuthPage/LoginPage';
 import RegisterPage from './pages/AuthPage/RegisterPage';
 import VerifyOtpPage from './pages/AuthPage/VerifyOtp';
 import ForgotPasswordPage from './pages/AuthPage/ForgotPasswordPage';
+import ResetPasswordPage from './pages/AuthPage/ResetPasswordPage';
 import ProductCatalogPage from './pages/ProductCatalogPage/ProductCatalogPage';
 import ProductDetailPage from './pages/ProductDetailPage/ProductDetailPage';
 import AdminDashboardPage from './components/pages/AdminDashboardPage/AdminDashboardPage';
@@ -83,10 +84,9 @@ export default function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="register/verify" element={<VerifyOtpPage />} />
-        
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="reset-password" element={<ResetPasswordPage />} />
       </Route>
-
-      <Route path="forgot-password" element={<ForgotPasswordPage />} />
 
       <Route path="forbidden" element={<MessagePage title="Bạn không có quyền truy cập">Trang này chỉ dành cho quản trị viên.</MessagePage>} />
       <Route path="*" element={<MessagePage title="Không tìm thấy trang">Đường dẫn không tồn tại.</MessagePage>} />

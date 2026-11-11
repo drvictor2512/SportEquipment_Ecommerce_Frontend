@@ -10,6 +10,16 @@ export default function AuthProvider({ children }) {
   const [error, setError] = useState('');
   const [cartMergeNotice, setCartMergeNotice] = useState('');
   const generation = useRef(0);
+  const updateUserProfile = useCallback((profile) => {
+    setUser(current => current && profile?.id === current.id ? {
+      ...current,
+      fullName: profile.fullName,
+      avatar: profile.avatar,
+      phone: profile.phone,
+      address: profile.address,
+      updatedAt: profile.updatedAt,
+    } : current);
+  }, []);
   const reloadSession = useCallback(async () => {
     const current = ++generation.current;
     setLoading(true);
@@ -64,5 +74,5 @@ export default function AuthProvider({ children }) {
     try { await logout(); }
     finally { setUser(null); setError(''); }
   };
-  return <AuthContext.Provider value={{ user, isAdmin: user?.role === 'ADMIN', loading, error, reloadSession, signIn, signOut, cartMergeNotice }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, isAdmin: user?.role === 'ADMIN', loading, error, reloadSession, updateUserProfile, signIn, signOut, cartMergeNotice }}>{children}</AuthContext.Provider>;
 }

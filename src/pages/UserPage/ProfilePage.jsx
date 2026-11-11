@@ -38,7 +38,7 @@ function Notice({ notice }) {
 }
 
 export default function ProfilePage() {
-  const { signOut } = useAuth();
+  const { signOut, updateUserProfile } = useAuth();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('personal');
 
@@ -82,12 +82,14 @@ export default function ProfilePage() {
   const strengthInfo = getPasswordStrength();
 
   const passwordsMismatch = newRePassword !== '' && newPassword !== newRePassword;
+  const passwordTooLong = new TextEncoder().encode(newPassword).length > 72;
   const canSubmitPassword =
-    !!password &&
-    !!newPassword &&
+    !!password.trim() &&
+    !!newPassword.trim() &&
     !!newRePassword &&
     newPassword === newRePassword &&
-    passedCriteriaCount === 3 &&
+    hasLength &&
+    !passwordTooLong &&
     !passwordSaving;
 
   // ===== Lấy thông tin tài khoản =====
@@ -171,8 +173,11 @@ export default function ProfilePage() {
     setProfileNotice(null);
 
     try {
-        await updateProfile(formData);
-        await fetchAccount();
+        const response = await updateProfile(formData);
+        const profile = response.data?.data;
+        if (!profile?.id) throw new Error('Máy chủ không trả về hồ sơ hợp lệ.');
+        setAccount(profile);
+        updateUserProfile(profile);
 
         setAvatarFile(null);
         setAvatarPreview(null);
@@ -221,6 +226,7 @@ export default function ProfilePage() {
         navigate('/login', {
             replace: true,
             state: {
+                email: account?.email || '',
                 message: 'Mật khẩu đã được thay đổi. Vui lòng đăng nhập lại.'
             }
         });
@@ -576,6 +582,8 @@ export default function ProfilePage() {
                       <Check className={`h-3 w-3 ${hasSpecialChar ? 'opacity-100' : 'opacity-40'}`} /> Ký tự đặc biệt (#,$,!)
                     </span>
                   </div>
+                  <p className="mt-3 text-xs text-slate-500">Bắt buộc ít nhất 8 ký tự. Chữ số và ký tự đặc biệt giúp mật khẩu mạnh hơn.</p>
+                  {passwordTooLong && <p role="alert" className="mt-2 text-xs text-rose-600">Mật khẩu vượt quá 72 byte. Vui lòng dùng mật khẩu ngắn hơn.</p>}
                 </div>
               </div>
 

@@ -45,11 +45,11 @@ export const logout = async () => {
 };
 
 // Quên mật khẩu
-export const forgotPassword = (data) => {
-    return apiClient.post("/api/auth/forgot-password", data);
+export const forgotPassword = (data, config = {}) => {
+    return apiClient.post("/api/auth/forgot-password", data, { ...config, skipAuth: true });
 };
 
 // Đặt lại mật khẩu
-export const resetPassword = (data) => {
-    return apiClient.post("/api/auth/reset-password", data);
+export const resetPassword = (data, config = {}) => {
+    return apiClient.post("/api/auth/reset-password", data, { ...config, skipAuth: true });
 };
