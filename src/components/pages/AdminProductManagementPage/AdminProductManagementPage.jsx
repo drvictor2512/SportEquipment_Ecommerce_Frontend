@@ -118,7 +118,7 @@ export default function AdminProductManagementPage() {
             subCategoryId: p.subCategoryId || '',
             price: Number(p.price) || 0,
             stockQuantity: Number(p.stockQuantity) || 0,
-            warehouse: p.warehouse || (p.stockQuantity > 0 ? 'Kho Trung Tâm Hà Nội' : 'Hết Hàng'),
+            warehouse: p.warehouse || (p.stockQuantity > 0 ? 'Kho TPHCM' : 'Hết Hàng'),
             status: (p.deletedAt || p.isDeleted) ? 'INACTIVE' : p.status || (p.stockQuantity === 0 ? 'OUT_OF_STOCK' : 'ACTIVE'),
             image: (p.imageUrls && p.imageUrls[0]) || p.image || 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=200&q=80',
             isDeleted: !!p.deletedAt || !!p.isDeleted
@@ -245,8 +245,8 @@ export default function AdminProductManagementPage() {
 
   const handleProductImagesChange = (event) => {
     const files = Array.from(event.target.files || []);
-    event.target.value = '';
     if (files.length > 6) {
+      event.target.value = '';
       setFormData((current) => ({ ...current, images: [] }));
       setApiNotice({ type: 'error', text: 'Chỉ được chọn tối đa 6 ảnh sản phẩm.' });
       return;
@@ -255,6 +255,7 @@ export default function AdminProductManagementPage() {
       !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 2 * 1024 * 1024
     );
     if (invalidFile) {
+      event.target.value = '';
       setFormData((current) => ({ ...current, images: [] }));
       setApiNotice({ type: 'error', text: `Ảnh "${invalidFile.name}" phải là PNG, JPEG hoặc WEBP và không vượt quá 2 MB.` });
       return;
@@ -361,11 +362,10 @@ export default function AdminProductManagementPage() {
           {/* Toast thông báo API */}
           {apiNotice && (
             <div
-              className={`p-3.5 rounded-xl border flex items-center justify-between text-xs font-medium animate-fadeIn ${
-                apiNotice.type === 'success'
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                  : 'bg-blue-50 border-blue-200 text-blue-800'
-              }`}
+              className={`p-3.5 rounded-xl border flex items-center justify-between text-xs font-medium animate-fadeIn ${apiNotice.type === 'success'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                : 'bg-blue-50 border-blue-200 text-blue-800'
+                }`}
             >
               <div className="flex items-center gap-2.5">
                 {apiNotice.type === 'success' ? (
@@ -513,17 +513,15 @@ export default function AdminProductManagementPage() {
                   <button
                     key={tab.id}
                     onClick={() => setStatusTab(tab.id)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                      statusTab === tab.id
-                        ? 'bg-slate-900 text-white shadow-sm'
-                        : 'bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
-                    }`}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${statusTab === tab.id
+                      ? 'bg-slate-900 text-white shadow-sm'
+                      : 'bg-slate-100 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70'
+                      }`}
                   >
                     <span>{tab.label}</span>
                     <span
-                      className={`text-xs px-1.5 py-0.5 rounded-md ${
-                        statusTab === tab.id ? 'bg-slate-700 text-slate-200' : 'bg-slate-200 text-slate-600'
-                      }`}
+                      className={`text-xs px-1.5 py-0.5 rounded-md ${statusTab === tab.id ? 'bg-slate-700 text-slate-200' : 'bg-slate-200 text-slate-600'
+                        }`}
                     >
                       {tab.count}
                     </span>
@@ -536,14 +534,12 @@ export default function AdminProductManagementPage() {
                 <button
                   type="button"
                   onClick={() => setIncludeDeleted(!includeDeleted)}
-                  className={`w-11 h-6 rounded-full transition-colors relative p-0.5 ${
-                    includeDeleted ? 'bg-blue-600' : 'bg-slate-200'
-                  }`}
+                  className={`w-11 h-6 rounded-full transition-colors relative p-0.5 ${includeDeleted ? 'bg-blue-600' : 'bg-slate-200'
+                    }`}
                 >
                   <div
-                    className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
-                      includeDeleted ? 'translate-x-5' : 'translate-x-0'
-                    }`}
+                    className={`w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${includeDeleted ? 'translate-x-5' : 'translate-x-0'
+                      }`}
                   />
                 </button>
                 <span className="text-xs font-semibold text-slate-600 select-none cursor-pointer" onClick={() => setIncludeDeleted(!includeDeleted)}>
@@ -646,9 +642,8 @@ export default function AdminProductManagementPage() {
                     return (
                       <tr
                         key={item.id}
-                        className={`hover:bg-slate-50/80 transition-colors ${
-                          item.isDeleted ? 'bg-slate-50/50 opacity-60' : ''
-                        }`}
+                        className={`hover:bg-slate-50/80 transition-colors ${item.isDeleted ? 'bg-slate-50/50 opacity-60' : ''
+                          }`}
                       >
                         {/* Checkbox */}
                         <td className="py-4 px-3">
@@ -681,13 +676,12 @@ export default function AdminProductManagementPage() {
                             <span>Mã: {item.sku}</span>
                             <span>•</span>
                             <span
-                              className={`font-semibold ${
-                                item.skuBadge.includes('Nhập') || item.skuBadge.includes('Hết')
-                                  ? 'text-rose-500'
-                                  : item.skuBadge.includes('RFID') || item.skuBadge.includes('Kháng')
+                              className={`font-semibold ${item.skuBadge.includes('Nhập') || item.skuBadge.includes('Hết')
+                                ? 'text-rose-500'
+                                : item.skuBadge.includes('RFID') || item.skuBadge.includes('Kháng')
                                   ? 'text-emerald-600'
                                   : 'text-slate-500'
-                              }`}
+                                }`}
                             >
                               {item.skuBadge}
                             </span>
@@ -716,16 +710,14 @@ export default function AdminProductManagementPage() {
                         {/* Tồn kho */}
                         <td className="py-4 px-4 text-right">
                           <div
-                            className={`font-black text-base font-display ${
-                              item.stockQuantity === 0 ? 'text-rose-600' : 'text-slate-900'
-                            }`}
+                            className={`font-black text-base font-display ${item.stockQuantity === 0 ? 'text-rose-600' : 'text-slate-900'
+                              }`}
                           >
                             {item.stockQuantity}
                           </div>
                           <div
-                            className={`text-xs font-semibold ${
-                              item.stockQuantity === 0 ? 'text-rose-500' : 'text-slate-400'
-                            }`}
+                            className={`text-xs font-semibold ${item.stockQuantity === 0 ? 'text-rose-500' : 'text-slate-400'
+                              }`}
                           >
                             {item.warehouse}
                           </div>
@@ -802,11 +794,10 @@ export default function AdminProductManagementPage() {
                   <button
                     key={pageNumber}
                     onClick={() => setCurrentPage(pageNumber)}
-                    className={`w-8 h-8 rounded-xl font-bold flex items-center justify-center transition-all text-sm ${
-                      currentPage === pageNumber
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50'
-                    }`}
+                    className={`w-8 h-8 rounded-xl font-bold flex items-center justify-center transition-all text-sm ${currentPage === pageNumber
+                      ? 'bg-blue-600 text-white shadow-sm'
+                      : 'border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50'
+                      }`}
                   >
                     {pageNumber}
                   </button>

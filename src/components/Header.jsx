@@ -4,12 +4,14 @@ import { useAuth } from '../auth/useAuth';
 import { getCategoryLabel } from '../utils/categoryLabels';
 import { Handbag, User } from 'lucide-react';
 import DefaultUserAvatar from './DefaultUserAvatar';
+import useCartQuantity from './useCartQuantity';
 
 export default function Header({ searchValue = '', onSearchChange, onSearchClear, onSearchSubmit, categories = [], onCategorySelect, selectedCategoryId }) {
   const [localSearch, setLocalSearch] = useState('');
   const [logoutError, setLogoutError] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const { user, isAdmin, loading, signOut } = useAuth();
+  const cartQuantity = useCartQuantity(user?.id, loading);
   const navigate = useNavigate();
   const dropdownRef = useRef(null);
   const value = onSearchChange ? searchValue : localSearch;
@@ -78,8 +80,9 @@ export default function Header({ searchValue = '', onSearchChange, onSearchClear
 
       {/* Giỏ hàng */}
       <nav className="flex flex-wrap items-center gap-2 text-base font-semibold text-slate-600">
-        <Link to="/cart" aria-label="Giỏ hàng" className="rounded-full p-2 transition-colors hover:bg-slate-100 hover:text-slate-900 flex items-center">
+        <Link to="/cart" aria-label={`Giỏ hàng${cartQuantity > 0 ? `, ${cartQuantity} sản phẩm` : ''}`} className="relative rounded-full p-2 transition-colors hover:bg-slate-100 hover:text-slate-900 flex items-center">
           <Handbag className="w-6 h-6" />
+          {cartQuantity > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-bold leading-none text-white ring-2 ring-white">{cartQuantity > 99 ? '99+' : cartQuantity}</span>}
         </Link>
       </nav>
 

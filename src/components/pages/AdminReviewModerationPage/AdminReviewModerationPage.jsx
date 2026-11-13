@@ -126,7 +126,7 @@ export default function AdminReviewModerationPage() {
   const [selected, setSelected] = useState([]);
   const [page, setPage] = useState(0);
   const [pageInfo, setPageInfo] = useState({ totalElements: 0, totalPages: 0 });
-  const [statistics, setStatistics] = useState({ total: null, visible: null, hidden: null, deleted: null });
+  const [statistics, setStatistics] = useState({ total: null, visible: null, hidden: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -145,12 +145,11 @@ export default function AdminReviewModerationPage() {
         if (status) params.status = status;
         if (rating !== 'all') params.rating = Number(rating);
 
-        const [listResponse, allResponse, visibleResponse, hiddenResponse, deletedResponse] = await Promise.all([
+        const [listResponse, allResponse, visibleResponse, hiddenResponse] = await Promise.all([
           getAdminReviews(params),
           getAdminReviews({ page: 0, size: 1, includeDeleted: false }),
           getAdminReviews({ page: 0, size: 1, status: 'VISIBLE', includeDeleted: false }),
           getAdminReviews({ page: 0, size: 1, status: 'HIDDEN', includeDeleted: false }),
-          getAdminReviews({ page: 0, size: 1, includeDeleted: true }),
         ]);
         if (!active) return;
 
@@ -160,8 +159,7 @@ export default function AdminReviewModerationPage() {
         const total = getCount(allResponse);
         const visible = getCount(visibleResponse);
         const hidden = getCount(hiddenResponse);
-        const includingDeleted = getCount(deletedResponse);
-        setStatistics({ total, visible, hidden, deleted: Math.max(0, includingDeleted - total) });
+        setStatistics({ total, visible, hidden });
         setSelected([]);
         setError((current) => current.startsWith('Không thể tải đánh giá từ máy chủ:') ? '' : current);
       } catch (loadError) {
@@ -286,7 +284,6 @@ export default function AdminReviewModerationPage() {
             <MetricCard label="TỔNG ĐÁNH GIÁ" value={statistics.total} detail="Đánh giá chưa bị xóa trên máy chủ" icon={MessageSquareText} tone="blue" />
             <MetricCard label="ĐANG HIỂN THỊ" value={statistics.visible} detail="Công khai trên trang sản phẩm" icon={Eye} tone="green" />
             <MetricCard label="ĐÃ ẨN" value={statistics.hidden} detail="Chưa hiển thị công khai" icon={EyeOff} tone="slate" />
-            <MetricCard label="ĐÃ XÓA" value={statistics.deleted} detail="Được tính từ danh sách có gồm đánh giá đã xóa" icon={AlertTriangle} tone="red" />
           </section>
 
           <div className="moderation-columns">
@@ -389,7 +386,6 @@ export default function AdminReviewModerationPage() {
                 <ul className="policy-list">
                   <li><ShieldCheck size={17} /><p><b>Ẩn đánh giá:</b> nhập lý do khi nội dung không phù hợp.</p></li>
                   <li><LockKeyhole size={17} /><p><b>Hiện đánh giá:</b> hiện lại nội dung đã được kiểm tra, kèm lý do.</p></li>
-                  <li className="danger"><AlertTriangle size={17} /><p><b>Đánh giá đã xóa:</b> không thể khôi phục hoặc thay đổi trạng thái từ màn hình này.</p></li>
                   <li><BadgeCheck size={17} /><p><b>Xác thực mua hàng:</b> nhãn xác thực được hiển thị cho đánh giá của người đã mua hàng.</p></li>
                 </ul>
                 <div className="agent-status"><span><b>TRẠNG THÁI DỮ LIỆU</b><small>{loading ? 'Đang đồng bộ với máy chủ' : error ? 'Có lỗi khi đồng bộ' : 'Đã tải từ máy chủ'}</small></span><strong>{loading ? 'ĐANG TẢI' : error ? 'LỖI' : 'ĐÃ ĐỒNG BỘ'}</strong></div>

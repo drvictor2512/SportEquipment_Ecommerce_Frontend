@@ -90,10 +90,10 @@
 .admin-category-filters>div { min-width:240px; }
 .admin-category-filters select { max-width:100%; }
 .admin-category-table-scroll { overflow-x:auto; padding-bottom:8px; }
-.admin-category-row { display:grid; grid-template-columns:72px minmax(300px,1fr) 140px 150px 144px; gap:16px; align-items:center; padding:20px; min-width:1040px; }
+.admin-category-row { display:grid; grid-template-columns:72px minmax(300px,1fr) 140px 144px; gap:16px; align-items:center; padding:20px; min-width:880px; }
 .admin-category-row>div { grid-column:auto; min-width:0; }
 .admin-category-table-head { padding-top:16px; padding-bottom:16px; margin-bottom:16px; }
-.admin-category-list { min-width:1040px; }
+.admin-category-list { min-width:880px; }
 .admin-category-child { padding-top:16px; padding-bottom:16px; }
 .admin-category-child .admin-category-name { padding-left:20px; }
 .admin-category-name>div { min-width:0; }

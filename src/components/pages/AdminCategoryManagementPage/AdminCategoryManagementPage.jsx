@@ -42,7 +42,6 @@ const toSlug = (str) => {
 
 export default function AdminCategoryManagementPage() {
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState('ACTIVE_ONLY'); // 'ALL' | 'ACTIVE_ONLY' | 'INACTIVE'
   const [loading, setLoading] = useState(false);
   const [apiNotice, setApiNotice] = useState(null);
   const [showRuleBanner, setShowRuleBanner] = useState(true);
@@ -63,7 +62,6 @@ export default function AdminCategoryManagementPage() {
     name: '',
     slug: '',
     displayOrder: 1,
-    status: 'ACTIVE',
     productCount: 10,
     description: ''
   });
@@ -91,7 +89,6 @@ export default function AdminCategoryManagementPage() {
                   name: sub.name || `Danh Mục Con ${sIdx + 1}`,
                   slug: `${parentSlug}/${subSlug}`,
                   skuCount: realCount,
-                  status: 'ACTIVE'
                 };
               })
             : [];
@@ -106,7 +103,6 @@ export default function AdminCategoryManagementPage() {
             createdDate: c.createdAt ? new Date(c.createdAt).toLocaleDateString('vi-VN') : '',
             description: c.description || '',
             productCount: totalCatProducts > 0 ? totalCatProducts : directCount,
-            status: c.status || 'ACTIVE',
             displayOrder: idx + 1,
             subcategories: subs
           };
@@ -151,7 +147,6 @@ export default function AdminCategoryManagementPage() {
       name: '',
       slug: '',
       displayOrder: categories.length + 1,
-      status: 'ACTIVE',
       productCount: 0,
       description: ''
     });
@@ -169,7 +164,6 @@ export default function AdminCategoryManagementPage() {
       name: '',
       slug: '',
       displayOrder: 1,
-      status: 'ACTIVE',
       productCount: 0,
       description: ''
     });
@@ -186,7 +180,6 @@ export default function AdminCategoryManagementPage() {
       name: item.name,
       slug: item.slug || '',
       displayOrder: item.displayOrder || 1,
-      status: item.status || 'ACTIVE',
       productCount: isSub ? (item.skuCount ?? 0) : (item.productCount ?? 0),
       description: item.description || ''
     });
@@ -234,8 +227,6 @@ export default function AdminCategoryManagementPage() {
   };
 
   const filteredCategories = categories.filter((cat) => {
-    if (statusFilter === 'ACTIVE_ONLY' && cat.status !== 'ACTIVE') return false;
-    if (statusFilter === 'INACTIVE' && cat.status !== 'INACTIVE') return false;
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
       const matchParent = cat.name.toLowerCase().includes(q) || cat.slug.toLowerCase().includes(q);
@@ -258,7 +249,7 @@ export default function AdminCategoryManagementPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, statusFilter]);
+  }, [searchQuery]);
 
   // Tính số liệu cho badges
   const totalRootGroups = categories.length;
@@ -392,15 +383,7 @@ export default function AdminCategoryManagementPage() {
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               </div>
 
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="bg-white border border-slate-200 text-sm text-slate-700 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 shadow-sm font-medium"
-              >
-                <option value="ACTIVE_ONLY">Trạng thái: Chỉ Đang Hoạt Động</option>
-                <option value="ALL">Trạng thái: Tất Cả</option>
-                <option value="INACTIVE">Trạng thái: Tạm Ngưng</option>
-              </select>
+
             </div>
 
             <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
@@ -429,7 +412,6 @@ export default function AdminCategoryManagementPage() {
               <div className="col-span-1 text-center">THỨ TỰ</div>
               <div className="admin-category-name col-span-6 pl-2">CẤU TRÚC PHÂN CẤP & ĐƯỜNG DẪN SLUG</div>
               <div className="col-span-2 text-center">SỐ LƯỢNG SẢN PHẨM</div>
-              <div className="col-span-2 text-center">TRẠNG THÁI</div>
               <div className="col-span-1 text-right pr-2">THAO TÁC</div>
             </div>
 
@@ -487,21 +469,6 @@ export default function AdminCategoryManagementPage() {
                         </span>
                       </div>
 
-                      {/* Cột Trạng thái */}
-                      <div className="col-span-2 flex justify-center">
-                        {category.status === 'ACTIVE' ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                            HOẠT ĐỘNG
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-                            TẠM NGƯNG
-                          </span>
-                        )}
-                      </div>
-
                       {/* Cột Thao tác */}
                       <div className="col-span-1 flex items-center justify-end gap-1.5 pr-2">
                         <button
@@ -556,14 +523,7 @@ export default function AdminCategoryManagementPage() {
                               {sub.skuCount} SKUs
                             </div>
 
-                            {/* Cột Trạng thái con */}
-                            <div className="col-span-2 flex justify-center">
-                              <span className="px-2.5 py-0.5 rounded text-xs font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-100">
-                                {sub.status === 'ACTIVE' ? 'HOẠT ĐỘNG' : 'TẠM NGƯNG'}
-                              </span>
-                            </div>
-
-                            {/* Cột Thao tác con */}
+                                  {/* Cột Thao tác con */}
                             <div className="col-span-1 flex items-center justify-end gap-1 pr-2">
                               <button
                                 onClick={() => handleOpenEditCategory(sub, true, category.id)}

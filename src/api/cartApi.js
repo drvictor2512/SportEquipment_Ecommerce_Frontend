@@ -1,8 +1,14 @@
 import apiClient from "./apiClient";
 
+async function cartChanged(request) {
+    const response = await request;
+    window.dispatchEvent(new Event('cart:changed'));
+    return response;
+}
+
 // Lấy giỏ hàng
-export const getCart = async () => {
-    return apiClient.get("/api/cart");
+export const getCart = async (config = {}) => {
+    return apiClient.get("/api/cart", config);
 };
 
 // Thêm sản phẩm vào giỏ hàng
@@ -11,7 +17,7 @@ export const addToCart = async (itemData) => {
         throw new Error("productId là bắt buộc");
     }
 
-    return apiClient.post("/api/cart/items", itemData);
+    return cartChanged(apiClient.post("/api/cart/items", itemData));
 };
 
 // Cập nhật số lượng sản phẩm
@@ -20,10 +26,10 @@ export const updateCartItem = async (productId, updateData) => {
         throw new Error("productId là bắt buộc");
     }
 
-    return apiClient.put(
+    return cartChanged(apiClient.put(
         `/api/cart/items/${productId}`,
         updateData
-    );
+    ));
 };
 
 // Xóa sản phẩm khỏi giỏ hàng
@@ -32,12 +38,12 @@ export const removeCartItem = async (productId) => {
         throw new Error("productId là bắt buộc");
     }
 
-    return apiClient.delete(`/api/cart/items/${productId}`);
+    return cartChanged(apiClient.delete(`/api/cart/items/${productId}`));
 };
 
 // Làm trống giỏ hàng
 export const clearCart = async () => {
-    return apiClient.delete("/api/cart");
+    return cartChanged(apiClient.delete("/api/cart"));
 };
 
 export default {
