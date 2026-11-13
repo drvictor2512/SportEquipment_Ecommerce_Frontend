@@ -20,7 +20,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import {
-  getAdminProducts,
+  getAllAdminProducts,
   createProduct,
   updateProduct,
   deleteProduct,
@@ -66,158 +66,10 @@ export default function AdminProductManagementPage() {
     warehouse: 'Kho Trung Tâm Hà Nội'
   });
 
-  // Dữ liệu sản phẩm mẫu chuẩn
-  const initialProducts = [
-    {
-      id: 1,
-      name: 'ApexPro HyperPlate Carbon Runner',
-      sku: 'APX-9902-HYP',
-      skuBadge: 'Đã xác thực RFID',
-      brand: 'ApexPro',
-      brandSub: 'Dòng Cao Cấp',
-      category: 'Giày thể thao',
-      categorySub: 'Chạy Marathon',
-      price: 275.00,
-      stockQuantity: 142,
-      warehouse: 'Kho Trung Tâm Hà Nội',
-      status: 'ACTIVE',
-      image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=200&q=80',
-      isDeleted: false
-    },
-    {
-      id: 2,
-      name: 'Nike Aeroloft Storm-Fit Shell',
-      sku: 'NIK-SF4-098',
-      skuBadge: 'Kháng Mọi Thời Tiết',
-      brand: 'Nike Performance',
-      brandSub: 'Bản Quyền Chính Hãng',
-      category: 'Quần áo thể thao',
-      categorySub: 'Áo Khoác Cản Gió',
-      price: 195.00,
-      stockQuantity: 38,
-      warehouse: 'Kho Miền Nam',
-      status: 'ACTIVE',
-      image: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=200&q=80',
-      isDeleted: false
-    },
-    {
-      id: 3,
-      name: 'AeroRace TT Vector Speed Helmet',
-      sku: 'AER-VEC-101',
-      skuBadge: 'Đang Nhập Thêm',
-      brand: 'AeroRace Lab',
-      brandSub: 'Khí Động Học',
-      category: 'Thiết bị & Dụng cụ',
-      categorySub: 'Mũ Bảo Hiểm',
-      price: 340.00,
-      stockQuantity: 0,
-      warehouse: 'Hết Hàng Trong Kho',
-      status: 'OUT_OF_STOCK',
-      image: 'https://images.unsplash.com/photo-1558611848-73f7eb4001a1?auto=format&fit=crop&w=200&q=80',
-      isDeleted: false
-    },
-    {
-      id: 4,
-      name: 'Kinetic Pulse Percussion Device 4',
-      sku: 'KIN-PLS-882',
-      skuBadge: 'Bản Thử Nghiệm',
-      brand: 'Kinetic Elite',
-      brandSub: 'Phục Hồi Cơ',
-      category: 'Dụng cụ phục hồi',
-      categorySub: 'Súng Massage',
-      price: 420.00,
-      stockQuantity: 12,
-      warehouse: 'Kho Nội Bộ',
-      status: 'INACTIVE',
-      image: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=200&q=80',
-      isDeleted: false
-    },
-    {
-      id: 5,
-      name: 'ApexPro UltraVest Hydro 8L',
-      sku: 'APX-VST-008',
-      skuBadge: 'Dòng Địa Hình',
-      brand: 'ApexPro',
-      brandSub: 'Chạy Trail',
-      category: 'Thiết bị & Dụng cụ',
-      categorySub: 'Đai Nước Thể Thao',
-      price: 165.00,
-      stockQuantity: 215,
-      warehouse: 'Kho Trung Tâm Hà Nội',
-      status: 'ACTIVE',
-      image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=200&q=80',
-      isDeleted: false
-    },
-    {
-      id: 6,
-      name: 'AeroRace Prism Optics Eyewear',
-      sku: 'AER-PRS-440',
-      skuBadge: 'Phân Cực UV400',
-      brand: 'AeroRace Lab',
-      brandSub: 'Kính Quang Học',
-      category: 'Phụ kiện',
-      categorySub: 'Kính Chạy Bộ',
-      price: 180.00,
-      stockQuantity: 84,
-      warehouse: 'Kho Trung Tâm Hà Nội',
-      status: 'ACTIVE',
-      image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=200&q=80',
-      isDeleted: false
-    },
-    {
-      id: 7,
-      name: 'Kinetic Graduated Compression Leggings',
-      sku: 'KIN-LEG-312',
-      skuBadge: 'Chuẩn Y Tế Cấp 2',
-      brand: 'Kinetic Elite',
-      brandSub: 'Bó Cơ Phục Hồi',
-      category: 'Quần áo thể thao',
-      categorySub: 'Quần Bó Cơ',
-      price: 140.00,
-      stockQuantity: 96,
-      warehouse: 'Kho Miền Nam',
-      status: 'ACTIVE',
-      image: 'https://images.unsplash.com/photo-1506152983158-b4a74a01c721?auto=format&fit=crop&w=200&q=80',
-      isDeleted: false
-    },
-    {
-      id: 8,
-      name: 'Nike Pegasus Trail 5 Gore-Tex',
-      sku: 'NIK-PEG-GT5',
-      skuBadge: 'Hết Tồn Kho',
-      brand: 'Nike Performance',
-      brandSub: 'Bản Quyền Chính Hãng',
-      category: 'Giày thể thao',
-      categorySub: 'Giày Chạy Địa Hình',
-      price: 160.00,
-      stockQuantity: 0,
-      warehouse: 'Cần Nhập Thêm Hàng',
-      status: 'OUT_OF_STOCK',
-      image: 'https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=200&q=80',
-      isDeleted: false
-    },
-    {
-      id: 9,
-      name: 'ApexPro UltraBreathe Race Singlet',
-      sku: 'APX-SNG-204',
-      skuBadge: 'Bộ Sưu Tập Hè',
-      brand: 'ApexPro',
-      brandSub: 'Điền Kinh',
-      category: 'Quần áo thể thao',
-      categorySub: 'Áo Singlet Thi Đấu',
-      price: 78.00,
-      stockQuantity: 310,
-      warehouse: 'Kho Trung Tâm Hà Nội',
-      status: 'ACTIVE',
-      image: 'https://images.unsplash.com/photo-1581655353564-df123a1eb820?auto=format&fit=crop&w=200&q=80',
-      isDeleted: false
-    }
-  ];
-
   const [products, setProducts] = useState([]);
 
   // Tải danh sách sản phẩm và danh mục từ Backend API
-  const fetchProductsFromApi = async ({ useDemoDataOnError = false } = {}) => {
+  const fetchProductsFromApi = async () => {
     try {
       setLoading(true);
       let rawCats = [];
@@ -234,9 +86,7 @@ export default function AdminProductManagementPage() {
       }
 
       // 2. Tải sản phẩm
-      const prodRes = await getAdminProducts({ includeDeleted: true });
-      const rawData = prodRes.data?.data || prodRes.data;
-      const items = Array.isArray(rawData) ? rawData : (rawData?.content || []);
+      const items = await getAllAdminProducts({ includeDeleted: true });
 
       if (items.length > 0) {
         const mapped = items.map((p, idx) => {
@@ -282,7 +132,6 @@ export default function AdminProductManagementPage() {
       }
     } catch (err) {
       console.error('Không thể tải danh sách sản phẩm:', err);
-      if (useDemoDataOnError) setProducts(initialProducts);
       setApiNotice({ type: 'error', text: `Không thể tải sản phẩm từ máy chủ: ${err.response?.data?.message || err.message}` });
     } finally {
       setLoading(false);
@@ -290,11 +139,11 @@ export default function AdminProductManagementPage() {
   };
 
   useEffect(() => {
-    fetchProductsFromApi({ useDemoDataOnError: true });
+    fetchProductsFromApi();
   }, []);
 
   useEffect(() => {
-    if (apiNotice) {
+    if (apiNotice && apiNotice.type !== 'error') {
       const timer = setTimeout(() => setApiNotice(null), 5000);
       return () => clearTimeout(timer);
     }
@@ -586,7 +435,7 @@ export default function AdminProductManagementPage() {
                   {activeCount}
                 </div>
                 <div className="text-xs text-emerald-600 font-bold flex items-center gap-1">
-                  <span>↑ +4 trong tuần này</span>
+                  <span>Sản phẩm chưa xóa, đang mở bán</span>
                 </div>
               </div>
               <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center">
@@ -641,7 +490,7 @@ export default function AdminProductManagementPage() {
                   {totalValuation.toLocaleString('vi-VN')} đ
                 </div>
                 <div className="text-xs text-blue-600 font-bold flex items-center gap-1">
-                  <span>~ {products.reduce((acc, curr) => acc + (Number(curr.stockQuantity) || 0), 0).toLocaleString('vi-VN')} đơn vị hàng hóa</span>
+                  <span>{products.filter(p => !p.isDeleted).reduce((acc, curr) => acc + (Number(curr.stockQuantity) || 0), 0).toLocaleString('vi-VN')} đơn vị hàng hóa</span>
                 </div>
               </div>
               <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center">
@@ -656,7 +505,7 @@ export default function AdminProductManagementPage() {
               {/* Nút Tab Trạng Thái */}
               <div className="flex flex-wrap items-center gap-2">
                 {[
-                  { id: 'ALL', label: 'Tất cả trạng thái', count: products.length },
+                  { id: 'ALL', label: 'Tất cả trạng thái', count: products.filter(p => includeDeleted || !p.isDeleted).length },
                   { id: 'ACTIVE', label: 'Đang mở bán', count: activeCount },
                   { id: 'INACTIVE', label: 'Tạm ngưng bán', count: inactiveCount },
                   { id: 'OUT_OF_STOCK', label: 'Hết hàng', count: outOfStockCount },

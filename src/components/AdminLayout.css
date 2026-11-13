@@ -42,6 +42,8 @@
 .dashboard-filters { display:flex; flex-wrap:wrap; gap:6px; padding:4px; border:1px solid #e2e8f0; border-radius:12px; background:white; }
 .dashboard-filters button { padding:7px 12px; border-radius:8px; color:#64748b; font-size:13px; cursor:pointer; }
 .dashboard-filters button.active { color:#1d4ed8; background:#eff6ff; font-weight:700; }
+.dashboard-month-picker { display:flex; align-items:center; flex-wrap:wrap; gap:8px; color:#475569; font-size:13px; }
+.dashboard-month-picker input { min-width:150px; min-height:40px; padding:7px 10px; border:1px solid #e2e8f0; border-radius:10px; background:white; color:#0f172a; font:inherit; }
 .dashboard-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:24px; }
 .dashboard-metric { display:flex; flex-direction:column; gap:12px; }
 .dashboard-metric>div { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#64748b; font-size:12px; font-weight:650; text-transform:uppercase; }

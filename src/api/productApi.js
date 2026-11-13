@@ -1,4 +1,5 @@
 import apiClient from "./apiClient";
+import { readAdminPages } from './readAdminPages';
 
 /**
  * Helper build FormData cho POST và PUT sản phẩm
@@ -242,6 +243,10 @@ export const deleteProduct = async (id) => {
 export const getAdminProducts = async (params = {}) => {
     return apiClient.get("/api/admin/products", { params });
 };
+
+export const getAllAdminProducts = (params = {}) => readAdminPages(
+    pagination => getAdminProducts({ ...params, ...pagination })
+);
 
 /**
  * Chi tiết sản phẩm quản trị (ADMIN)

@@ -4,21 +4,11 @@ import { ArrowRight, Download, FileText, Wallet, RefreshCw, CheckCircle2, Tag } 
 import { getAdminDashboard } from '../../../api/dashboardApi';
 import { apiError } from '../../../utils/apiError';
 import { money, dateTime, orderStatuses } from '../../../utils/orderDisplay';
+import { dashboardRange } from '../../../utils/dashboardRange';
 import '../../Commerce.css';
 
 const count = value => new Intl.NumberFormat('vi-VN').format(value);
 const statusColors = { COMPLETED: '#10b981', CONFIRMED: '#2563eb', SHIPPING: '#94a3b8', CANCELLED: '#f43f5e', PENDING: '#38bdf8' };
-
-// Match the API's UTC calendar and exclusive end date.
-export function dashboardRange(filter, now = new Date()) {
-  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const from = new Date(today);
-  if (filter === 'month') from.setUTCDate(1);
-  else from.setUTCDate(from.getUTCDate() - (filter === '30days' ? 29 : 6));
-  const to = new Date(today);
-  to.setUTCDate(to.getUTCDate() + 1);
-  return { from: from.toISOString().slice(0, 10), to: to.toISOString().slice(0, 10) };
-}
 
 function validateDashboard(payload) {
   const numeric = value => value != null && value !== '' && Number.isFinite(Number(value)) && Number(value) >= 0;
@@ -82,7 +72,7 @@ export default function AdminDashboardPage() {
   return <main className="commerce-page"><div className="commerce-wrap">
     <div className="commerce-heading"><div><p className="commerce-eyebrow">Điều hành hệ thống · Dữ liệu máy chủ</p><h1>Trung tâm điều hành hiệu suất</h1><p>Thống kê đơn hàng (COD & VNPay) · VND · Ngày theo UTC</p></div>
       <div className="commerce-actions"><div className="dashboard-filters" aria-label="Khoảng thời gian thống kê">
-        {[['7days', '7 ngày qua'], ['30days', '30 ngày qua'], ['month', 'Tháng này']].map(([value, label]) => <button key={value} aria-pressed={filter === value} className={filter === value ? 'active' : ''} onClick={() => changeFilter(value)}>{label}</button>)}
+        {[['7days', '7 ngày qua'], ['30days', '30 ngày qua'], ['all', 'Tất cả']].map(([value, label]) => <button key={value} aria-pressed={filter === value} className={filter === value ? 'active' : ''} onClick={() => changeFilter(value)}>{label}</button>)}
       </div><button className="commerce-button" onClick={reload} disabled={loading}><RefreshCw size={17} /> Tải lại</button><button className="commerce-button primary" disabled={loading || !data} onClick={() => exportReport(data)}><Download size={17} /> Xuất báo cáo</button></div>
     </div>
     {loading && <div className="commerce-card commerce-empty" role="status">Đang tải số liệu từ máy chủ...</div>}
@@ -90,7 +80,7 @@ export default function AdminDashboardPage() {
     {data && <>
       <div className="dashboard-metrics">{metrics.map(([label, value, detail, Icon]) => <section className="commerce-card dashboard-metric" key={label}><div><span>{label}</span><Icon size={21} /></div><strong>{value}</strong><small>{detail}</small></section>)}</div>
       <div className="dashboard-columns">
-        <section className="commerce-card"><h2>Xu hướng doanh số hàng ngày</h2><p className="dashboard-description">Tổng thu từ đơn hoàn tất theo ngày; số đơn mới hiển thị dưới mỗi cột.</p>
+        <section className="commerce-card"><h2>Xu hướng doanh số hàng ngày</h2><p className="dashboard-description">Tổng thu từ đơn hoàn tất theo ngày; số đơn mới hiển thị dưới mỗi cột.{filter === 'all' && ' Toàn bộ lịch sử; chỉ hiển thị những ngày có đơn mới hoặc doanh thu.'}</p>
           {Number(revenue.collectedTotal) === 0 && <p className="commerce-alert">Chưa phát sinh doanh thu từ đơn hàng hoàn tất trong kỳ này.</p>}
           <div className="dashboard-chart" role="list" aria-label="Tổng thu và số đơn theo ngày UTC">{data.daily.map(day => <div className="dashboard-day" key={day.date} role="listitem" tabIndex={0} aria-label={`${day.date}: ${money(day.revenue.collectedTotal)}, ${count(day.createdOrderCount)} đơn mới`} title={`${day.date}: ${money(day.revenue.collectedTotal)} · ${count(day.createdOrderCount)} đơn mới`}>
             <div className="dashboard-bar-space"><div className="dashboard-bar" style={{ height: `${Number(day.revenue.collectedTotal) / maxRevenue * 100}%` }} /></div><small>{day.date.slice(8)}/{day.date.slice(5, 7)}</small><span>{count(day.createdOrderCount)} đơn</span>

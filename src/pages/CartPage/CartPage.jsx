@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ShoppingBag, Trash2, Minus, Plus, RefreshCw } from 'lucide-react';
 import { useAuth } from '../../auth/useAuth';
 import { getGuestCart, updateGuestCartItem, removeGuestCartItem, clearGuestCart, getGuestSyncPending, GUEST_SYNC_KEY } from '../../utils/guestCart';
@@ -27,6 +27,7 @@ export default function CartPage() {
 }
 
 function CartWorkspace({ user, mergeNotice }) {
+  const navigate = useNavigate();
   const pendingKey = `checkout-pending:${user?.id}`;
   const resultKey = `checkout-result:${user?.id}`;
   const [cart, setCart] = useState(null);
@@ -108,12 +109,17 @@ function CartWorkspace({ user, mergeNotice }) {
       const response = await checkout(attempt.method, attempt.payload, attempt.key);
       const data = response.data.data;
       const order = attempt.method === 'VNPAY' ? data.order : data;
+      if (!order?.id) throw new Error('Chưa nhận được thông tin đơn hàng. Vui lòng kiểm tra lại.');
       const next = { order, payment: data.payment || null };
       sessionStorage.setItem(resultKey, JSON.stringify(next)); setResult(next); setResultVerified(true);
       sessionStorage.removeItem(pendingKey); setPending(null); setPreview(null);
-      setNotice('Đơn hàng đã được tạo trên hệ thống.');
-      await load();
-      if (safePaymentUrl(next.payment?.paymentUrl)) window.location.assign(safePaymentUrl(next.payment.paymentUrl));
+      const paymentUrl = attempt.method === 'VNPAY' ? safePaymentUrl(next.payment?.paymentUrl) : null;
+      if (paymentUrl) {
+        window.location.assign(paymentUrl);
+      } else {
+        sessionStorage.removeItem(resultKey);
+        navigate('/orders', { replace: true, state: { checkoutSuccess: true } });
+      }
     } catch (error) {
       const status = error.response?.status;
       if (status && status < 500) { sessionStorage.removeItem(pendingKey); setPending(null); await load(); }

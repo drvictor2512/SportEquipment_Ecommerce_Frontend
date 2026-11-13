@@ -27,7 +27,7 @@ export const paymentIdForOrder = order => order?.paymentMethod === 'VNPAY' && /^
 export function paymentExplanation(payment) {
   if (!payment) return '';
   if (payment.state === 'PENDING') return payment.linkExpired
-    ? 'Liên kết đã hết hạn. Nếu bạn chưa thanh toán, hãy bấm "Hủy đơn hàng" phía trên để hủy và đặt lại đơn mới.'
+    ? 'Liên kết đã hết hạn. Hệ thống sẽ tự hủy đơn chưa thanh toán và hoàn tồn kho. Hãy tải lại trạng thái sau ít phút.'
     : 'Đơn sẽ được xử lý sau khi hệ thống xác nhận đã nhận tiền.';
   if (payment.state === 'REQUIRES_RECONCILIATION') return 'Cửa hàng cần kiểm tra giao dịch này. Vui lòng liên hệ hỗ trợ trước khi thanh toán thêm.';
   if (payment.state === 'REFUND_REQUIRED') return 'Giao dịch cần được cửa hàng xử lý hoàn tiền. Vui lòng liên hệ hỗ trợ.';

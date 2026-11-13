@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   ShieldCheck,
   Users,
@@ -29,6 +29,8 @@ export default function AdminAccountAccessPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [actionLoadingId, setActionLoadingId] = useState(null);
   const [apiNotice, setApiNotice] = useState(null);
+  const [loadError, setLoadError] = useState('');
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   // Bộ lọc & Tìm kiếm
   const [searchQuery, setSearchQuery] = useState('');
@@ -63,41 +65,45 @@ export default function AdminAccountAccessPage() {
   });
 
 
+  const showNotice = useCallback((type, message) => setApiNotice({ type, message }), []);
+  useEffect(() => {
+    if (!apiNotice || apiNotice.type === 'error') return;
+    const timer = setTimeout(() => setApiNotice(null), 4000);
+    return () => clearTimeout(timer);
+  }, [apiNotice]);
+
   // Tải danh sách tài khoản từ API
-  const fetchUsers = async (showToast = false) => {
+  const fetchUsers = useCallback(async (showToast = false) => {
+    setLoadError('');
     try {
       if (showToast) setRefreshing(true);
       else setLoading(true);
 
       const data = await getAdminUsers();
-      setUsers(Array.isArray(data) ? data : []);
+      setUsers(data);
+      setHasLoaded(true);
       if (showToast) {
         showNotice('success', 'Đã làm mới danh sách tài khoản thành công');
       }
     } catch (err) {
       console.error('Lỗi khi tải danh sách người dùng:', err);
-      showNotice('error', 'Không thể kết nối đến máy chủ để lấy danh sách tài khoản');
+      setLoadError(err.response?.data?.message || err.message || 'Không thể tải danh sách tài khoản.');
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, [showNotice]);
 
   useEffect(() => {
     fetchUsers();
-  }, []);
-
-  const showNotice = (type, message) => {
-    setApiNotice({ type, message });
-    setTimeout(() => setApiNotice(null), 4000);
-  };
+  }, [fetchUsers]);
 
   // Tính toán các chỉ số thống kê (KPIs)
-  const totalUsers = users.length;
-  const lockedUsersCount = users.filter((u) => u.locked === true).length;
-  const activeUsersCount = users.filter((u) => !u.locked && u.status === 'ACTIVE').length;
-  const adminUsersCount = users.filter((u) => u.role === 'ADMIN').length;
-  const standardUsersCount = users.filter((u) => u.role === 'USER').length;
+  const totalUsers = hasLoaded ? users.length : '—';
+  const lockedUsersCount = hasLoaded ? users.filter((u) => u.locked === true).length : '—';
+  const activeUsersCount = hasLoaded ? users.filter((u) => !u.locked && u.status === 'ACTIVE').length : '—';
+  const adminUsersCount = hasLoaded ? users.filter((u) => u.role === 'ADMIN').length : '—';
+  const standardUsersCount = hasLoaded ? users.filter((u) => u.role === 'USER').length : '—';
 
   // Lọc và sắp xếp danh sách tài khoản
   const filteredUsers = useMemo(() => {
@@ -179,14 +185,14 @@ export default function AdminAccountAccessPage() {
 
     try {
       setActionLoadingId(targetUser.id);
-      await updateAccountAccess(targetUser.id, {
+      const updated = await updateAccountAccess(targetUser.id, {
         role: targetUser.role,
         locked: targetLocked,
       });
 
       // Cập nhật state trực tiếp
       setUsers((prev) =>
-        prev.map((u) => (u.id === targetUser.id ? { ...u, locked: targetLocked } : u))
+        prev.map((u) => (u.id === targetUser.id ? { ...u, ...updated } : u))
       );
 
       showNotice(
@@ -227,13 +233,13 @@ export default function AdminAccountAccessPage() {
 
     try {
       setActionLoadingId(targetUser.id);
-      await updateAccountAccess(targetUser.id, {
+      const updated = await updateAccountAccess(targetUser.id, {
         role: targetRole,
         locked: targetUser.locked,
       });
 
       setUsers((prev) =>
-        prev.map((u) => (u.id === targetUser.id ? { ...u, role: targetRole } : u))
+        prev.map((u) => (u.id === targetUser.id ? { ...u, ...updated } : u))
       );
 
       showNotice(
@@ -272,6 +278,7 @@ export default function AdminAccountAccessPage() {
   return (
     <div className="admin-page-root admin-account-page">
       <div className="min-w-0">
+        {loadError && <p role="alert" className="mb-5 rounded-xl border border-rose-200 bg-rose-50 p-4 text-rose-700">{loadError} Nhấn Làm mới để thử lại.</p>}
 
         {/* Content Body */}
         <main className="admin-page-content space-y-6">
@@ -529,7 +536,7 @@ export default function AdminAccountAccessPage() {
                     <tr>
                       <td colSpan="7" className="py-12 text-center text-slate-400">
                         <Users className="w-10 h-10 mx-auto mb-2 text-slate-300 stroke-[1.5]" />
-                        <div className="text-base font-bold text-slate-700">Không tìm thấy tài khoản nào</div>
+                        <div className="text-base font-bold text-slate-700">{loadError ? 'Chưa tải được danh sách tài khoản' : 'Không tìm thấy tài khoản nào'}</div>
                         <div className="text-xs text-slate-400 mt-1">
                           Vui lòng kiểm tra lại từ khóa tìm kiếm hoặc điều kiện lọc.
                         </div>

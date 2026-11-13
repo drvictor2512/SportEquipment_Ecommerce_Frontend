@@ -1,11 +1,11 @@
 import apiClient from './apiClient';
+import { readAdminPages } from './readAdminPages';
 
 /**
  * Lấy danh sách tất cả tài khoản người dùng từ hệ thống (yêu cầu quyền ADMIN)
  */
 export const getAdminUsers = async () => {
-  const response = await apiClient.get('/api/admin/users');
-  return response.data?.data || [];
+  return readAdminPages(params => apiClient.get('/api/admin/users', { params }));
 };
 
 /**
@@ -15,5 +15,9 @@ export const getAdminUsers = async () => {
  */
 export const updateAccountAccess = async (userId, payload) => {
   const response = await apiClient.put(`/api/admin/users/${userId}/access`, payload);
-  return response.data?.data;
+  const data = response.data?.data;
+  if (data?.id !== userId || !['ADMIN', 'USER'].includes(data.role) || typeof data.locked !== 'boolean') {
+    throw new Error('Kết quả cập nhật tài khoản không hợp lệ. Vui lòng làm mới danh sách.');
+  }
+  return data;
 };

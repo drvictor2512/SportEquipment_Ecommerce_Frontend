@@ -20,10 +20,13 @@ import {
   getCategories,
   createCategory,
   updateCategory,
-  deleteCategory
+  deleteCategory,
+  createSubCategory,
+  updateSubCategory,
+  deleteSubCategory
 } from '../../../api/categoryApi';
-import { getProducts } from '../../../api/productApi';
-import apiClient from '../../../api/apiClient';
+import { getAllAdminProducts } from '../../../api/productApi';
+import { apiError } from '../../../utils/apiError';
 
 // Hàm chuẩn hóa tiếng Việt thành Slug
 const toSlug = (str) => {
@@ -65,171 +68,18 @@ export default function AdminCategoryManagementPage() {
     description: ''
   });
 
-  // Dữ liệu mẫu chuẩn đúng như bản vẽ Figma
-  const defaultFigmaCategories = [
-    {
-      id: 1,
-      name: 'Chạy Bộ',
-      slug: 'running',
-      createdDate: '12 Tháng 1, 2026',
-      description: 'Đua đường trường cường độ cao, cự ly dài và điền kinh.',
-      productCount: 28,
-      status: 'ACTIVE',
-      displayOrder: 1,
-      subcategories: [
-        { id: 'sub-101', name: 'Chạy Đường Trường', slug: 'running/road-racing', skuCount: 12, status: 'ACTIVE' },
-        { id: 'sub-102', name: 'Chạy Địa Hình & Cự Ly Dài', slug: 'running/trail-ultra', skuCount: 8, status: 'ACTIVE' },
-        { id: 'sub-103', name: 'Điền Kinh & Giày Đinh', slug: 'running/track-spikes', skuCount: 5, status: 'ACTIVE' },
-        { id: 'sub-104', name: 'Hồi Phục & Êm Ái', slug: 'running/recovery', skuCount: 3, status: 'ACTIVE' }
-      ]
-    },
-    {
-      id: 2,
-      name: 'Tập Luyện & Thể Hình',
-      slug: 'training',
-      createdDate: '15 Tháng 1, 2026',
-      description: 'Thiết bị sàn tập thể dục, tập tạ và phụ kiện đa năng.',
-      productCount: 22,
-      status: 'ACTIVE',
-      displayOrder: 2,
-      subcategories: [
-        { id: 'sub-201', name: 'HIIT & Đa Năng', slug: 'training/hiit', skuCount: 9, status: 'ACTIVE' },
-        { id: 'sub-202', name: 'Cử Tạ & Thể Hình', slug: 'training/lifting', skuCount: 8, status: 'ACTIVE' },
-        { id: 'sub-203', name: 'Giãn Cơ & Phục Hồi', slug: 'training/mobility', skuCount: 5, status: 'ACTIVE' }
-      ]
-    },
-    {
-      id: 3,
-      name: 'Bóng Rổ',
-      slug: 'basketball',
-      createdDate: '18 Tháng 1, 2026',
-      description: 'Giày bóng rổ sân trong nhà và ngoài trời, bóng da thi đấu.',
-      productCount: 18,
-      status: 'ACTIVE',
-      displayOrder: 3,
-      subcategories: [
-        { id: 'sub-301', name: 'Giày Bóng Rổ Cổ Cao', slug: 'basketball/high-top', skuCount: 10, status: 'ACTIVE' },
-        { id: 'sub-302', name: 'Bóng Rổ Da Thi Đấu', slug: 'basketball/balls', skuCount: 8, status: 'ACTIVE' }
-      ]
-    },
-    {
-      id: 4,
-      name: 'Dã Ngoại & Thời Tiết',
-      slug: 'outdoor',
-      createdDate: '02 Tháng 2, 2026',
-      description: 'Vải màng chống nước, áo khoác dã ngoại và dụng cụ leo núi.',
-      productCount: 14,
-      status: 'ACTIVE',
-      displayOrder: 4,
-      subcategories: [
-        { id: 'sub-401', name: 'Áo Khoác Chống Nước', slug: 'outdoor/jackets', skuCount: 8, status: 'ACTIVE' },
-        { id: 'sub-402', name: 'Balo Leo Núi Siêu Nhẹ', slug: 'outdoor/backpacks', skuCount: 6, status: 'ACTIVE' }
-      ]
-    },
-    {
-      id: 5,
-      name: 'Lưu Trữ / Theo Mùa',
-      slug: 'seasonal-archive',
-      createdDate: '01 Tháng 12, 2024',
-      description: 'Bộ sưu tập mùa đông các năm trước đã ngừng sản xuất.',
-      productCount: 4,
-      status: 'INACTIVE',
-      displayOrder: 5,
-      subcategories: [
-        { id: 'sub-501', name: 'Áo Khoác Đại Hàn 2024', slug: 'seasonal/winter-2024', skuCount: 4, status: 'INACTIVE' }
-      ]
-    },
-    {
-      id: 6,
-      name: 'Bơi Lội & Dưới Nước',
-      slug: 'swimming',
-      createdDate: '10 Tháng 2, 2026',
-      description: 'Kính bơi thi đấu, mũ bơi silicone và đồ bơi chuyên nghiệp.',
-      productCount: 16,
-      status: 'ACTIVE',
-      displayOrder: 6,
-      subcategories: [
-        { id: 'sub-601', name: 'Kính Bơi Chống Mờ', slug: 'swimming/goggles', skuCount: 9, status: 'ACTIVE' },
-        { id: 'sub-602', name: 'Đồ Bơi Chống Lực Cản', slug: 'swimming/suits', skuCount: 7, status: 'ACTIVE' }
-      ]
-    },
-    {
-      id: 7,
-      name: 'Cầu Lông & Quần Vợt',
-      slug: 'racket-sports',
-      createdDate: '15 Tháng 2, 2026',
-      description: 'Vợt carbon, túi đựng vợt đa năng và phụ kiện sân đấu.',
-      productCount: 20,
-      status: 'ACTIVE',
-      displayOrder: 7,
-      subcategories: [
-        { id: 'sub-701', name: 'Vợt Cầu Lông Carbon', slug: 'racket-sports/badminton', skuCount: 12, status: 'ACTIVE' },
-        { id: 'sub-702', name: 'Vợt Tennis Thi Đấu', slug: 'racket-sports/tennis', skuCount: 8, status: 'ACTIVE' }
-      ]
-    },
-    {
-      id: 8,
-      name: 'Yoga & Pilates',
-      slug: 'yoga-pilates',
-      createdDate: '20 Tháng 2, 2026',
-      description: 'Thảm yoga TPE định tuyến, gạch tập và dây kháng lực.',
-      productCount: 15,
-      status: 'ACTIVE',
-      displayOrder: 8,
-      subcategories: [
-        { id: 'sub-801', name: 'Thảm Yoga Chống Trượt', slug: 'yoga/mats', skuCount: 10, status: 'ACTIVE' },
-        { id: 'sub-802', name: 'Dụng Cụ Bổ Trợ Yoga', slug: 'yoga/props', skuCount: 5, status: 'ACTIVE' }
-      ]
-    },
-    {
-      id: 9,
-      name: 'Đạp Xe Thể Thao',
-      slug: 'cycling',
-      createdDate: '25 Tháng 2, 2026',
-      description: 'Mũ bảo hiểm khí động học, quần bỉm đạp xe và găng tay gel.',
-      productCount: 18,
-      status: 'ACTIVE',
-      displayOrder: 9,
-      subcategories: [
-        { id: 'sub-901', name: 'Quần Áo Đạp Xe', slug: 'cycling/apparel', skuCount: 11, status: 'ACTIVE' },
-        { id: 'sub-902', name: 'Phụ Kiện Xe Đạp', slug: 'cycling/accessories', skuCount: 7, status: 'ACTIVE' }
-      ]
-    },
-    {
-      id: 10,
-      name: 'Võ Thuật & Quyền Anh',
-      slug: 'combat-sports',
-      createdDate: '01 Tháng 3, 2026',
-      description: 'Găng tay boxing da thật, băng quấn tay và bao cát đấm bốc.',
-      productCount: 12,
-      status: 'ACTIVE',
-      displayOrder: 10,
-      subcategories: [
-        { id: 'sub-1001', name: 'Găng Tay Boxing', slug: 'combat/gloves', skuCount: 8, status: 'ACTIVE' },
-        { id: 'sub-1002', name: 'Bảo Hộ Đối Kháng', slug: 'combat/guards', skuCount: 4, status: 'ACTIVE' }
-      ]
-    }
-  ];
+  const [categories, setCategories] = useState([]);
 
-  const [categories, setCategories] = useState(defaultFigmaCategories);
-
-  // Tải danh mục từ API
   const fetchCategoriesFromApi = async () => {
     try {
       setLoading(true);
-      const [catRes, prodRes] = await Promise.allSettled([
+      const [catRes, allProducts] = await Promise.all([
         getCategories(),
-        getProducts({ page: 0, size: 200 })
+        getAllAdminProducts({ includeDeleted: false })
       ]);
-
-      const rawData = catRes.status === 'fulfilled' ? (catRes.value.data?.data || catRes.value.data) : [];
-      let allProducts = [];
-      if (prodRes.status === 'fulfilled') {
-        const pData = prodRes.value.data?.data || prodRes.value.data;
-        allProducts = Array.isArray(pData) ? pData : (pData?.content || []);
-      }
-
-      if (Array.isArray(rawData) && rawData.length > 0) {
+      const rawData = catRes.data?.data;
+      if (!Array.isArray(rawData)) throw new Error('Danh sách danh mục không hợp lệ.');
+      {
         const mapped = rawData.map((c, idx) => {
           const parentSlug = toSlug(c.name) || `category-${idx + 1}`;
           const subs = Array.isArray(c.subCategories)
@@ -253,8 +103,8 @@ export default function AdminCategoryManagementPage() {
             id: c.id || c._id || (idx + 1),
             name: c.name || `Danh Mục ${idx + 1}`,
             slug: parentSlug,
-            createdDate: c.createdAt ? new Date(c.createdAt).toLocaleDateString('vi-VN') : '10 Tháng 10, 2026',
-            description: c.description || 'Danh mục dụng cụ thể thao cao cấp chính hãng.',
+            createdDate: c.createdAt ? new Date(c.createdAt).toLocaleDateString('vi-VN') : '',
+            description: c.description || '',
             productCount: totalCatProducts > 0 ? totalCatProducts : directCount,
             status: c.status || 'ACTIVE',
             displayOrder: idx + 1,
@@ -266,18 +116,19 @@ export default function AdminCategoryManagementPage() {
         setApiNotice({ type: 'success', text: `Đã kết nối API: Tải ${mapped.length} nhóm danh mục từ máy chủ!` });
       }
     } catch (err) {
-      console.warn('API getCategories note:', err.message);
+      setApiNotice({ type: 'error', text: apiError(err) });
+      throw err;
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchCategoriesFromApi();
+    fetchCategoriesFromApi().catch(() => {});
   }, []);
 
   useEffect(() => {
-    if (apiNotice) {
+    if (apiNotice && apiNotice.type !== 'error') {
       const timer = setTimeout(() => setApiNotice(null), 5000);
       return () => clearTimeout(timer);
     }
@@ -351,158 +202,37 @@ export default function AdminCategoryManagementPage() {
     }
 
     setSubmitting(true);
-    const generatedSlug = formData.slug.trim() || formData.name.toLowerCase().replace(/[^a-z0-9]/gi, '-');
-
     try {
+      const payload = { name: formData.name.trim() };
       if (isSubcategoryModal) {
-        // Xử lý danh mục con
-        if (isEditing) {
-          setCategories((prev) =>
-            prev.map((cat) => ({
-              ...cat,
-              subcategories: cat.subcategories.map((sub) =>
-                sub.id === editingId
-                  ? {
-                      ...sub,
-                      name: formData.name.trim(),
-                      slug: generatedSlug,
-                      status: formData.status
-                    }
-                  : sub
-              )
-            }))
-          );
-          setApiNotice({ type: 'success', text: `Cập nhật danh mục con thành công!` });
-        } else {
-          // Thêm danh mục con qua API nếu có
-          try {
-            await apiClient.post(`/api/categories/${parentCategoryId}/subcategories`, {
-              name: formData.name.trim()
-            });
-          } catch (apiErr) {
-            console.warn('API subcategory fallback:', apiErr.message);
-          }
-
-          const newSub = {
-            id: `sub-${Date.now()}`,
-            name: formData.name.trim(),
-            slug: generatedSlug,
-            skuCount: 0,
-            status: formData.status
-          };
-
-          setCategories((prev) =>
-            prev.map((cat) =>
-              cat.id === parentCategoryId
-                ? {
-                    ...cat,
-                    subcategories: [...(cat.subcategories || []), newSub]
-                  }
-                : cat
-            )
-          );
-          setApiNotice({ type: 'success', text: `Thêm danh mục con "${formData.name}" thành công!` });
-        }
+        if (!parentCategoryId) throw new Error('Vui lòng chọn danh mục cha.');
+        if (isEditing) await updateSubCategory(parentCategoryId, editingId, payload);
+        else await createSubCategory(parentCategoryId, payload);
       } else {
-        // Xử lý danh mục cha
-        if (isEditing) {
-          try {
-            await updateCategory(editingId, {
-              name: formData.name.trim(),
-              description: formData.description.trim(),
-              status: formData.status
-            });
-            setApiNotice({ type: 'success', text: `Cập nhật danh mục thành công qua máy chủ!` });
-          } catch (apiErr) {
-            console.warn('API update fallback:', apiErr.message);
-            setApiNotice({ type: 'info', text: `Đã lưu cập nhật danh mục vào hệ thống.` });
-          }
-
-          setCategories((prev) =>
-            prev.map((cat) =>
-              cat.id === editingId
-                ? {
-                    ...cat,
-                    name: formData.name.trim(),
-                    slug: generatedSlug,
-                    displayOrder: Number(formData.displayOrder) || cat.displayOrder,
-                    status: formData.status,
-                    description: formData.description.trim()
-                  }
-                : cat
-            )
-          );
-        } else {
-          let newBackendId = null;
-          try {
-            const createRes = await createCategory({
-              name: formData.name.trim(),
-              description: formData.description.trim(),
-              status: formData.status
-            });
-            const resData = createRes.data?.data || createRes.data;
-            if (resData?.id) newBackendId = resData.id;
-            setApiNotice({ type: 'success', text: `Tạo mới danh mục "${formData.name}" thành công vào Database!` });
-          } catch (apiErr) {
-            console.warn('API create fallback:', apiErr.message);
-            setApiNotice({ type: 'info', text: `Đã tạo danh mục trong bảng điều khiển.` });
-          }
-
-          const newCat = {
-            id: newBackendId || Date.now(),
-            name: formData.name.trim(),
-            slug: generatedSlug,
-            createdDate: 'Hôm nay',
-            description: formData.description.trim() || 'Danh mục dụng cụ thể thao mới.',
-            productCount: 0,
-            status: formData.status,
-            displayOrder: Number(formData.displayOrder) || categories.length + 1,
-            subcategories: []
-          };
-
-          setCategories((prev) => [...prev, newCat]);
-          setExpandedCategoryIds((prev) => [...prev, newCat.id]);
-        }
+        payload.description = formData.description.trim();
+        if (isEditing) await updateCategory(editingId, payload);
+        else await createCategory(payload);
       }
-
       setShowModal(false);
+      await fetchCategoriesFromApi();
     } catch (err) {
-      alert(`Lỗi: ${err.message}`);
+      setApiNotice({ type: 'error', text: apiError(err) });
     } finally {
       setSubmitting(false);
     }
   };
 
-  // Xóa danh mục
   const handleDeleteCategory = async (id, isSub = false, parentId = null) => {
     if (!window.confirm('Bạn có chắc chắn muốn xóa danh mục này?')) return;
-
-    if (isSub) {
-      try {
-        await apiClient.delete(`/api/categories/${parentId}/subcategories/${id}`);
-      } catch (err) {
-        console.warn('API delete subcategory fallback:', err.message);
-      }
-      setCategories((prev) =>
-        prev.map((cat) =>
-          cat.id === parentId
-            ? { ...cat, subcategories: cat.subcategories.filter((s) => s.id !== id) }
-            : cat
-        )
-      );
-      setApiNotice({ type: 'info', text: 'Đã xóa danh mục con.' });
-    } else {
-      try {
-        await deleteCategory(id);
-      } catch (err) {
-        console.warn('API delete fallback:', err.message);
-      }
-      setCategories((prev) => prev.filter((c) => c.id !== id));
-      setApiNotice({ type: 'info', text: 'Đã xóa danh mục khỏi hệ thống.' });
+    try {
+      if (isSub) await deleteSubCategory(parentId, id);
+      else await deleteCategory(id);
+      await fetchCategoriesFromApi();
+    } catch (err) {
+      setApiNotice({ type: 'error', text: apiError(err) });
     }
   };
 
-  // Lọc dữ liệu
   const filteredCategories = categories.filter((cat) => {
     if (statusFilter === 'ACTIVE_ONLY' && cat.status !== 'ACTIVE') return false;
     if (statusFilter === 'INACTIVE' && cat.status !== 'INACTIVE') return false;
@@ -608,7 +338,7 @@ export default function AdminCategoryManagementPage() {
                 <Layers className="w-5 h-5 text-emerald-600" />
                 <div>
                   <div className="text-xs font-bold uppercase text-slate-500 tracking-wider">
-                    MÃ SKU HOẠT ĐỘNG
+                    SẢN PHẨM CHƯA XÓA
                   </div>
                   <div className="text-xl font-black text-slate-900 leading-none mt-0.5">
                     {totalActiveSkus}
@@ -635,7 +365,7 @@ export default function AdminCategoryManagementPage() {
                     </span>
                   </div>
                   <p className="text-slate-600 mt-1 leading-relaxed">
-                    Danh mục hoặc danh mục con đang có sản phẩm liên kết thì không thể xóa. Nếu thực hiện xóa, hệ thống sẽ trả về lỗi <strong className="text-slate-800">409 Xung Đột</strong> kèm số lượng sản phẩm liên quan. Vui lòng chuyển sản phẩm sang danh mục khác hoặc hủy kích hoạt trước khi xóa.
+                    Không thể xóa danh mục hoặc danh mục con còn sản phẩm liên kết, kể cả sản phẩm đã xóa mềm. Hãy khôi phục và chuyển sản phẩm sang danh mục khác trước khi xóa danh mục.
                   </p>
                 </div>
               </div>
@@ -977,6 +707,7 @@ export default function AdminCategoryManagementPage() {
                   </label>
                   <select
                     value={parentCategoryId || ''}
+                    disabled={isEditing || submitting}
                     onChange={(e) => setParentCategoryId(e.target.value)}
                     className="w-full bg-slate-50 border border-slate-200 text-slate-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white font-semibold"
                   >
@@ -1004,57 +735,8 @@ export default function AdminCategoryManagementPage() {
                 />
               </div>
 
-              {/* Đường dẫn tĩnh (Slug Path) */}
-              <div>
-                <label className="block text-slate-700 font-bold mb-1">
-                  Đường Dẫn Chuẩn (Slug Path)
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-mono">
-                    /
-                  </span>
-                  <input
-                    type="text"
-                    placeholder="athletic-footwear"
-                    value={formData.slug}
-                    onChange={(e) => setFormData({ ...formData, slug: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 text-slate-800 pl-7 pr-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white font-mono"
-                  />
-                </div>
-              </div>
-
-              {/* Thứ tự & Trạng thái xuất bản */}
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-slate-700 font-bold mb-1">
-                    Thứ Tự Hiển Thị
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={formData.displayOrder}
-                    onChange={(e) => setFormData({ ...formData, displayOrder: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 text-slate-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-slate-700 font-bold mb-1">
-                    Trạng Thái Xuất Bản
-                  </label>
-                  <select
-                    value={formData.status}
-                    onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 text-slate-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white font-semibold"
-                  >
-                    <option value="ACTIVE">HOẠT ĐỘNG</option>
-                    <option value="INACTIVE">TẠM NGƯNG</option>
-                  </select>
-                </div>
-              </div>
-
               {/* Đặc tả kỹ thuật & Ghi chú */}
-              <div>
+              {!isSubcategoryModal && <div>
                 <label className="block text-slate-700 font-bold mb-1">
                   Đặc Tả Kỹ Thuật & Ghi Chú
                 </label>
@@ -1065,7 +747,7 @@ export default function AdminCategoryManagementPage() {
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
                   className="w-full bg-slate-50 border border-slate-200 text-slate-800 px-3.5 py-2.5 rounded-xl focus:outline-none focus:border-blue-500 focus:bg-white resize-none"
                 />
-              </div>
+              </div>}
 
               {/* Hướng dẫn bảo toàn */}
               <div className="p-3 bg-blue-50/50 rounded-xl border border-blue-100 text-xs text-slate-600 space-y-1">
@@ -1073,8 +755,8 @@ export default function AdminCategoryManagementPage() {
                   <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
                   <span>Quy Tắc Quản Trị Danh Mục</span>
                 </div>
-                <p>• Đường dẫn danh mục phải viết thường và phân cách bằng dấu gạch ngang.</p>
-                <p>• Thứ tự hiển thị quyết định vị trí menu trên ứng dụng của khách hàng.</p>
+                <p>• Tên và mô tả được lưu trên máy chủ. Đường dẫn hiển thị được tạo từ tên.</p>
+                <p>• Không thể xóa danh mục còn sản phẩm liên kết.</p>
               </div>
 
               {/* Nút hành động */}

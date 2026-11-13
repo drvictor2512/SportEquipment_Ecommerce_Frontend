@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Package, RefreshCw, Search, ArrowRight } from 'lucide-react';
 import { getMyOrders, getAdminOrders } from '../../api/orderApi';
 import { apiError } from '../../utils/apiError';
@@ -8,6 +8,7 @@ import '../../components/Commerce.css';
 import './Orders.css';
 
 export default function OrdersPage({ admin = false }) {
+  const location = useLocation();
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState('');
@@ -34,6 +35,7 @@ export default function OrdersPage({ admin = false }) {
     <div className="commerce-heading"><div><p className="commerce-eyebrow">{admin ? 'Quản trị / Vận hành' : 'APEXSPORT / Mua sắm'}</p><h1>{admin ? 'Quản lý đơn hàng' : 'Đơn mua của bạn'}</h1><p className="commerce-muted">{admin ? 'Theo dõi thanh toán, xác nhận và xử lý giao hàng.' : 'Xem chi tiết, theo dõi giao hàng và thanh toán của bạn.'}</p></div>
       <div className="commerce-actions">{!admin && <Link to="/catalog" className="commerce-button">Tiếp tục mua sắm</Link>}<button className="commerce-button" disabled={loading} onClick={() => setRevision(value => value + 1)}><RefreshCw size={19} /> Tải lại</button></div>
     </div>
+    {!admin && location.state?.checkoutSuccess && <p role="status" className="commerce-alert success">Đặt hàng thành công. Bạn có thể theo dõi đơn hàng tại đây.</p>}
     <section className="commerce-card order-filters"><label>Trạng thái đơn<select value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}><option value="">Tất cả trạng thái</option>{Object.entries(orderStatuses).map(([key, title]) => <option value={key} key={key}>{title}</option>)}</select></label>
       <label><span><Search size={17} /> Tìm trong trang hiện tại</span><input type="search" placeholder={admin ? 'Mã đơn, người nhận, số điện thoại...' : 'Nhập mã đơn hàng...'} value={search} onChange={event => setSearch(event.target.value)} /></label>
     </section>
