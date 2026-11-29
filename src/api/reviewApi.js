@@ -1,5 +1,13 @@
 import apiClient from "./apiClient";
 
+export const REVIEWS_CHANGED_EVENT = 'product-reviews-changed';
+
+const notifyReviewChanged = async (request) => {
+    const response = await request;
+    window.dispatchEvent(new Event(REVIEWS_CHANGED_EVENT));
+    return response;
+};
+
 /**
  * Lấy danh sách đánh giá công khai của sản phẩm
  * GET /api/products/{productId}/reviews
@@ -22,7 +30,7 @@ export const getProductReviewSummary = async (productId) => {
  * POST /api/orders/{orderId}/products/{productId}/review
  */
 export const createProductReview = async (orderId, productId, data) => {
-    return apiClient.post(`/api/orders/${orderId}/products/${productId}/review`, data);
+    return notifyReviewChanged(apiClient.post(`/api/orders/${orderId}/products/${productId}/review`, data));
 };
 
 /**
@@ -38,7 +46,7 @@ export const getMyReviews = async (params = {}, config = {}) => {
  * PUT /api/reviews/{id}
  */
 export const updateMyReview = async (id, data) => {
-    return apiClient.put(`/api/reviews/${id}`, data);
+    return notifyReviewChanged(apiClient.put(`/api/reviews/${id}`, data));
 };
 
 /**
@@ -46,9 +54,9 @@ export const updateMyReview = async (id, data) => {
  * DELETE /api/reviews/{id}?version={version}
  */
 export const deleteMyReview = async (id, version) => {
-    return apiClient.delete(`/api/reviews/${id}`, {
+    return notifyReviewChanged(apiClient.delete(`/api/reviews/${id}`, {
         params: { version },
-    });
+    }));
 };
 
 /**
@@ -64,7 +72,7 @@ export const getAdminReviews = async (params = {}) => {
  * POST /api/admin/reviews/{id}/hide
  */
 export const hideAdminReview = async (id, data) => {
-    return apiClient.post(`/api/admin/reviews/${encodeURIComponent(id)}/hide`, data);
+    return notifyReviewChanged(apiClient.post(`/api/admin/reviews/${encodeURIComponent(id)}/hide`, data));
 };
 
 /**
@@ -72,7 +80,7 @@ export const hideAdminReview = async (id, data) => {
  * POST /api/admin/reviews/{id}/unhide
  */
 export const unhideAdminReview = async (id, data) => {
-    return apiClient.post(`/api/admin/reviews/${encodeURIComponent(id)}/unhide`, data);
+    return notifyReviewChanged(apiClient.post(`/api/admin/reviews/${encodeURIComponent(id)}/unhide`, data));
 };
 
 export default {

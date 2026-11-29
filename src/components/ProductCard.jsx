@@ -4,6 +4,7 @@ import { addToGuestCart } from '../utils/guestCart'
 import { getCategoryLabel, getSubCategoryLabel } from '../utils/categoryLabels';
 import { apiError } from '../utils/apiError';
 import { addToCart } from '../api/cartApi';
+import ProductRating from './ProductRating';
 
 import { useAuth } from '../auth/useAuth';
 
@@ -37,8 +38,6 @@ export default function ProductCard({ product, viewMode = 'grid', catalogMode = 
             : product.category
                 ? getCategoryLabel(product.category)
                 : '';
-    const displayRating = product.rating ?? null;
-    const displayReviews = product.reviews ?? product.reviewCount ?? 0;
     const stockQty = product.stockQuantity ?? 0;
     const secondaryTextSize = 'text-sm';
     const titleTextSize = catalogMode ? 'text-lg' : 'text-base';
@@ -159,11 +158,7 @@ export default function ProductCard({ product, viewMode = 'grid', catalogMode = 
                         )}
                     </div>
                     <div className="flex items-center justify-between mt-3">
-                        <div className="flex items-center gap-1 text-amber-400 text-sm">
-                            {'★'.repeat(5)}
-                            <span className="text-slate-500 ml-1">{displayRating ?? '—'}</span>
-                            {displayReviews > 0 && <span className="text-slate-400">({displayReviews})</span>}
-                        </div>
+                        <ProductRating productId={product.id} catalogMode={catalogMode} />
                         <button
                             type="button"
                             onClick={handleAddToCart}
@@ -213,13 +208,7 @@ export default function ProductCard({ product, viewMode = 'grid', catalogMode = 
                     </h3>
                 </div>
 
-                <div className="flex items-center gap-1 text-amber-400 text-sm">
-                    {'★★★★★'.split('').map((s, i) => (
-                        <span key={i}>{s}</span>
-                    ))}
-                    <span className={`text-slate-500 ml-1 ${catalogMode ? 'text-sm' : 'text-xs'} font-medium`}>{displayRating ?? '—'}</span>
-                    {displayReviews > 0 && <span className={`text-slate-400 ${catalogMode ? 'text-sm' : 'text-xs'}`}>({displayReviews})</span>}
-                </div>
+                <ProductRating productId={product.id} catalogMode={catalogMode} />
 
                 <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-50 pt-2">
                     <span className="whitespace-nowrap text-lg font-black text-blue-600">

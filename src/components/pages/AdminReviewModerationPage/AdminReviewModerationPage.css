@@ -312,8 +312,8 @@
 .review-reference b { flex-basis:100%; font-weight:500; color:#475569; overflow-wrap:anywhere; }
 .review-action-buttons { justify-content:space-between; gap:12px; }
 .review-visibility-control { display:flex; align-items:center; gap:8px; min-height:44px; }
-.moderation-app .review-action-buttons .visibility-toggle { display:flex; align-items:center; width:44px; height:24px; min-height:24px; padding:3px; flex-shrink:0; }
-.review-action-buttons .visibility-toggle i { width:18px; height:18px; }
+.moderation-app .review-action-buttons .visibility-toggle { display:flex; align-items:center; justify-content:flex-start; box-sizing:border-box; width:44px; height:24px; min-height:24px; padding:3px; flex-shrink:0; }
+.review-action-buttons .visibility-toggle i { width:18px; height:18px; flex-shrink:0; transform:translateX(0); }
 .review-action-buttons .visibility-toggle.on i { transform:translateX(20px); }
 .review-action-buttons .moderate-action { padding:10px 14px; background:#eff6ff; color:#1d4ed8; border:1px solid #dbeafe; border-radius:9px; }
 .moderation-title-row { flex-wrap:wrap; align-items:center; gap:20px; }
