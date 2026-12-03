@@ -10,11 +10,22 @@ export const onlineStates = {
 };
 export const money = value => value == null ? 'Chưa xác định' : new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(value));
 export const dateTime = value => value ? new Date(/(?:Z|[+-]\d\d:\d\d)$/.test(value) ? value : `${value}Z`).toLocaleString('vi-VN') : '—';
+// Unpaid VNPay orders cannot be shipped, but ADMIN may cancel them (expired link, transaction under review).
+// The backend refuses to cancel any paid VNPay order and re-checks the payment state.
 export function nextStatuses(order) {
   if (!order) return [];
-  if (order.paymentMethod === 'VNPAY' && order.paymentStatus !== 'PAID') return [];
+  if (order.paymentMethod === 'VNPAY' && order.paymentStatus !== 'PAID')
+    return order.status === 'PENDING' && order.paymentStatus === 'UNPAID' ? ['CANCELLED'] : [];
   const next = { PENDING: ['CONFIRMED'], CONFIRMED: ['SHIPPING'], SHIPPING: ['COMPLETED'] }[order.status] || [];
   return order.paymentMethod === 'COD' && ['PENDING', 'CONFIRMED'].includes(order.status) ? [...next, 'CANCELLED'] : next;
+}
+// Shown to ADMIN before cancelling an unpaid VNPay order: money may still arrive after cancellation.
+export function vnpayCancelWarning(order, payment) {
+  if (order?.paymentMethod !== 'VNPAY') return '';
+  if (payment?.state === 'PENDING' && !payment.linkExpired)
+    return `Khách vẫn có thể đang thanh toán: link VNPay còn hiệu lực đến ${dateTime(payment.expiresAt)}. Nếu khách trả tiền sau khi hủy, đơn sẽ chuyển sang cần hoàn tiền thủ công.`;
+  if (!payment) return 'Chưa tải được trạng thái thanh toán. Nếu VNPay vẫn báo đã nhận tiền sau khi hủy, đơn sẽ chuyển sang cần hoàn tiền thủ công.';
+  return 'Thanh toán VNPay của đơn sẽ được đóng. Nếu VNPay vẫn báo đã nhận tiền sau đó, đơn sẽ chuyển sang cần hoàn tiền thủ công.';
 }
 // User có thể hủy: COD PENDING, hoặc VNPay PENDING+UNPAID khi link đã hết hạn (backend kiểm tra lại).
 export const canCancelOrder = (order, payment) =>
